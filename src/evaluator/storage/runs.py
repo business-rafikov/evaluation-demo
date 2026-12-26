@@ -1,4 +1,4 @@
-"""The only module that reads and writes files in the runs folder.
+"""The runs folder.
 
 `RunReader` works without a lock. `RunWriter` holds an exclusive lock, so only one process
 can write. The operating system releases the lock when the process ends or crashes.
@@ -8,6 +8,7 @@ import fcntl
 import json
 import os
 import re
+import secrets
 import threading
 from collections.abc import Iterator
 from pathlib import Path
@@ -18,32 +19,19 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from evaluator.records import CallRecord, CostRecord, RunManifest, ScoreRecord
+from evaluator.storage.errors import LockedError, ResumeError, RunNotFoundError, StorageError
 
 LOCK_FILE = ".lock"
 CONFIG_FILE = "config.yaml"
 CALLS_FILE = "calls.jsonl"
 SCORES_FILE = "scores.jsonl"
 COSTS_FILE = "costs.jsonl"
+LABELS_FILE = "labels.csv"
+LOCAL_KEY_FILE = ".local_key"
 TEMPORARY_SUFFIX = ".tmp"
 _RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
 type ReportFormat = Literal["json", "md"]
-
-
-class StorageError(Exception):
-    """A file or folder is missing, damaged or not allowed."""
-
-
-class RunNotFoundError(StorageError):
-    """There is no such run, or it has no such file yet."""
-
-
-class LockedError(StorageError):
-    """Another process is already writing to the runs folder."""
-
-
-class ResumeError(StorageError):
-    """The run can't be resumed, because its inputs have changed."""
 
 
 class RunReader:
@@ -85,6 +73,18 @@ class RunReader:
     def read_costs(self) -> list[CostRecord]:
         """Return reserved and real costs of all runs."""
         return list(_read_lines(self._root / COSTS_FILE, CostRecord))
+
+    def read_labels(self, run_id: str) -> str | None:
+        """Return the file with human labels, if it exists."""
+        path = self._run_dir(run_id) / LABELS_FILE
+        return path.read_text(encoding="utf-8") if path.exists() else None
+
+    def read_local_key(self) -> str | None:
+        """Return the key that lets the command-line tool on this machine use the service."""
+        try:
+            return (self._root / LOCAL_KEY_FILE).read_text(encoding="utf-8")
+        except OSError:
+            return None
 
     def _run_dir(self, run_id: str) -> Path:
         # The id can come from a user. The pattern keeps it inside the runs folder.
@@ -137,6 +137,8 @@ class RunWriter(RunReader):
 
     def close(self) -> None:
         """Release the lock."""
+        if not self._lock_file.closed:
+            (self._root / LOCAL_KEY_FILE).unlink(missing_ok=True)
         self._lock_file.close()
 
     def create_run(self, run_id: str, manifest: RunManifest) -> None:
@@ -182,6 +184,20 @@ class RunWriter(RunReader):
         text = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         self._write_atomically(folder / "report.json", text)
         self._write_atomically(folder / "report.md", markdown)
+
+    def write_labels(self, run_id: str, text: str) -> None:
+        """Save the file with human labels."""
+        self._write_atomically(self._run_dir(run_id) / LABELS_FILE, text)
+
+    def create_local_key(self) -> str:
+        """Create a new random key that only this user can read. It is valid until close()."""
+        key = secrets.token_urlsafe(32)
+        path = self._root / LOCAL_KEY_FILE
+        path.unlink(missing_ok=True)
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as file:
+            file.write(key)
+        return key
 
     def _check_open(self) -> None:
         if self._lock_file.closed:

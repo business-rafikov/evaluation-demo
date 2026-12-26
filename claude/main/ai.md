@@ -21,3 +21,21 @@
 ## Judge
 - It uses the same model family as the AI demo system, so reports show the
   warning. The owner accepted this in [approvals.md](approvals.md).
+- It sees the question, the answer key, the answer and the explanation, as one JSON
+  object. It doesn't see the system name, the case id or the cost. Long answers and
+  explanations are cut at 3,000 and 4,000 characters, visibly.
+- Its output must be a whole number on the scale and a reason. Anything else is a
+  judge failure, and the case is excluded for both systems.
+- An external judge gets the same fields by HTTP POST, plus `instructions` and
+  `scale`, and returns `score` and `reason`.
+- Limitation: tests prove that hostile text can't leave its data field and that only
+  the judge's validated output becomes a score. They can't prove that a real model
+  is never influenced. Stage 8 checks this with the real model.
+
+## Models file
+`config/models.yaml` lists the models with their provider, prices, address and the
+name of the key variable. The host must also be in `EVALUATOR_ALLOWED_HOSTS`.
+
+## Fake AI
+With `EVALUATOR_AI_ENABLED=false`, every model is replaced by a fake one that returns
+valid but meaningless answers and costs nothing.

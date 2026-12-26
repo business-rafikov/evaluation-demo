@@ -5,9 +5,14 @@ description = "Compares two AI-based systems on the same test cases"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
 dependencies = [
+    "anthropic>=2.25",
     "fastapi>=0.115",
+    "httpx2>=2.18",
+    "numpy>=2.1",
     "pydantic>=2.9",
     "pyyaml>=6.0",
+    "scipy>=1.14",
+    "statsmodels>=0.14.4",
     "uvicorn>=0.32",
 ]
 
@@ -15,7 +20,7 @@ dependencies = [
 evaluator = "evaluator.cli:main"
 
 [dependency-groups]
-dev = ["httpx2>=2.18", "mypy>=1.13", "pytest>=8.3", "ruff>=0.8", "types-pyyaml>=6.0"]
+dev = ["mypy>=1.13", "pytest>=8.3", "ruff>=0.8", "types-pyyaml>=6.0"]
 
 [build-system]
 requires = ["hatchling==1.33.0"]
@@ -37,9 +42,13 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "BLE", "D103", "PT",
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["src", "demo", "tests", "scripts"]
+files = ["src", "demo", "generator", "tests", "scripts"]
 explicit_package_bases = true
 mypy_path = ["src", "."]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "statsmodels.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -20,6 +20,7 @@ class RunManifest(_Record):
     case_set_hash: str
     prompt_versions: dict[str, str]
     models: dict[str, str]
+    fake_ai: bool = False
     config: dict[str, Any]
 
 
@@ -32,6 +33,7 @@ class CallRecord(_Record):
     repeat: _Count
     step: _Count = 0
     status: Literal["ok", "failed"]
+    fault: Literal["system", "service"] | None = None
     attempts: Annotated[int, Field(ge=1)]
     started_at: AwareDatetime
     duration_ms: _Count
@@ -44,15 +46,19 @@ class CallRecord(_Record):
 
 
 class ScoreRecord(_Record):
-    """One score of one answer."""
+    """The scores that one criterion gives to one answer.
+
+    metrics is empty if the answer can't be scored. passed is None without a threshold.
+    """
 
     source: Literal["automatic", "judge"]
     criterion: str
     system: SystemName
     case_id: str
     repeat: _Count
-    value: float
+    metrics: dict[str, float]
     passed: bool | None = None
+    error: str | None = None
 
 
 class CostRecord(_Record):

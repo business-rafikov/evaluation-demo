@@ -22,8 +22,9 @@ provider key exists only in `evaluator`.
 | `contract` | The HTTP contract for tested systems. `contract/openapi.yaml` is generated from it |
 | `records` | Models of all stored records |
 | `storage` | The only module that reads or writes files. Holds the writer lock |
-| `ai` | Provider interface, adapters, AI off switch |
-| `budget` | Reservations, real costs and all limits |
+| `ai` | Provider interface, adapters, retries, AI off switch |
+| `gateway` | Internal AI endpoint: open calls and the step limit |
+| `budget` | Reservations, real costs and money limits |
 | `systems` | HTTP client for tested systems, contract validation |
 | `engine` | Call order, repeats, retries, pause and resume |
 | `scoring` | Automatic scores |
@@ -44,13 +45,15 @@ key because their task is trivial: adding numbers. `generator/` creates `dataset
    directly and work without the service. The lock is an operating system file
    lock (`flock`), so it disappears if the process crashes.
 2. **Internal AI endpoint.** The AI demo system asks `evaluator` for AI answers,
-   using its own internal key. A request is accepted only while `evaluator` is
-   waiting for that system's answer to the same case. This stops spending outside
-   a run and lets the service count agent steps. The contract stays unchanged.
+   using its own internal key. Every call to a system carries a random id in the
+   `X-Call-Id` header, and the system sends it back with its AI requests. A request
+   is accepted only while `evaluator` waits for the answer to that call. This stops
+   spending outside a run and lets the service count agent steps. The contract
+   stays unchanged.
 3. **One scenario per run.** Each scenario is a separate run with its own primary
    metric and verdict. There is no combined verdict.
 4. **Primary metric.** The case pass rate in both demo scenarios.
 5. **Judge.** It scores only the `explanation` text, and only the first repeat of
    each case. It never decides the verdict of the demo scenarios.
 6. **Few dependencies.** Standard library for the command line and the lock,
-   the official Anthropic client, and `httpx` for the OpenAI-compatible adapter.
+   the official Anthropic client, and `httpx2` for all other HTTP calls.

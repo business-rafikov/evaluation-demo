@@ -1,0 +1,20 @@
+# AI models that a run may use. Prices are in USD per million tokens.
+# Check them on the provider's price page before real calls.
+models:
+  claude-haiku-5-5:
+    provider: anthropic
+    family: claude
+    base_url: https://api.anthropic.com
+    api_key_env: ANTHROPIC_API_KEY
+    input_price: "0.10" # for prompts up to 100,000 tokens, checked on 2026-12-26
+    output_price: "0.50"
+    effort: medium
+
+# Example of an OpenAI-compatible provider:
+#  my-model:
+#    provider: openai_compatible
+#    family: my-family
+#    base_url: https://ai.example.com/v1
+#    api_key_env: MY_PROVIDER_KEY
+#    input_price: "1.00"
+#    output_price: "2.00"

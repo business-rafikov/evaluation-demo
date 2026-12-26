@@ -33,3 +33,5 @@ The owner approved:
 | 13 | EQUIVALENT verdict | Needs at least 100 cases. With fewer, the verdict is NOT ENOUGH DATA. |
 | 14 | Pass rate when all cases have the same result | Wilson interval instead of the bootstrap, mentioned in the report. |
 | 15 | Technical limits | As listed in [costs.md](costs.md). Money limits stay at 0 until the owner sets them. |
+| 16 | HTTP library | `httpx2`, the successor of `httpx`, for the whole service. |
+| 17 | Review | The owner reviews stages 3-7 together, at the end of stage 7. |

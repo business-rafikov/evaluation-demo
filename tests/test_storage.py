@@ -77,7 +77,12 @@ def hold_lock(root: Path) -> subprocess.Popen[str]:
 
 def test_records_are_read_back_unchanged(writer: RunWriter, tmp_path: Path) -> None:
     score = ScoreRecord(
-        source="automatic", criterion="sum", system="A", case_id="c1", repeat=0, value=1.0
+        source="automatic",
+        criterion="sum",
+        system="A",
+        case_id="c1",
+        repeat=0,
+        metrics={"f1": 1.0},
     )
     writer.append_call("r1", call())
     writer.append_score("r1", score)

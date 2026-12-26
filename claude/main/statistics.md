@@ -1,7 +1,8 @@
 # Statistics
 
 The rules are in `CLAUDE.md`. This file explains the methods and the number of
-cases. Method details will be completed in stage 3.
+cases. The code is in `src/evaluator/stats/`. It uses SciPy and statsmodels and is
+tested against published examples.
 
 ## Methods
 
@@ -60,8 +61,31 @@ of runs. The 95% interval contained the true difference in 94.3-95.5% of runs.
 - After tuning, the number is checked again with the variance measured on
   development cases, and fixed before the final run.
 
-These figures come from a stage 1 calculation. Stage 3 repeats it with the real
-statistics module and commits the code.
+## Simulations of the finished module
+
+`uv run python -m scripts.simulate`, 2,000 runs per row, on 2026-12-26. All three
+pass marks are met: at most 6% wrong verdicts, at least 75% power, and 93-97%
+coverage.
+
+| Setting | True difference | Cases | Wrong verdict | Found | Equivalent | Coverage | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 repeat, unrelated errors | 0 points | 450 | 3.6% | - | 83.7% | 95.9% | ok |
+| 3 repeats, unrelated errors | 0 points | 450 | 3.4% | - | 83.7% | 95.9% | ok |
+| 3 repeats, varying answers | 0 points | 450 | 5.0% | - | 93.2% | 94.4% | ok |
+| 3 repeats, shared errors | 0 points | 450 | 0.0% | - | 100.0% | 94.0% | ok |
+| 3 repeats, high pass rate | 0 points | 450 | 0.0% | - | 100.0% | 94.3% | ok |
+| 3 repeats, 3 cases per company | 0 points | 450 | 4.2% | - | 29.4% | 94.8% | ok |
+| 1 repeat, unrelated errors | 10 points | 416 | 0.0% | 81.3% | 4.5% | 95.5% | ok |
+| 3 repeats, unrelated errors | 10 points | 416 | 0.0% | 81.0% | 4.5% | 95.5% | ok |
+| 3 repeats, varying answers | 10 points | 312 | 0.0% | 80.3% | 4.7% | 95.3% | ok |
+| 3 repeats, shared errors | 10 points | 132 | 0.0% | 79.2% | 6.2% | 94.0% | ok |
+| 3 repeats, high pass rate | 10 points | 175 | 0.0% | 83.4% | 4.9% | 94.7% | ok |
+
+- "Wrong verdict": a better verdict for equal systems, or for the worse system.
+- The rows with 10 points use the number of cases that `cases_needed` calculates.
+- The simulation uses 1,999 resamples to save time. Real runs use 9,999.
+- With shared errors and equal systems, A and B give the same answers, so a wrong
+  verdict is impossible.
 
 ## Additions to the rules (approved)
 

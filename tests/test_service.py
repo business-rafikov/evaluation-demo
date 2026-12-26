@@ -9,7 +9,13 @@ from fastapi.testclient import TestClient
 
 from evaluator.api import create_app
 from evaluator.cli import main
-from evaluator.config import SettingsError, load_settings
+from evaluator.config import (
+    DEMO_INTERNAL_KEY,
+    PATH_SETTINGS,
+    Settings,
+    SettingsError,
+    load_settings,
+)
 from evaluator.records import RunManifest
 from evaluator.storage import RunWriter
 
@@ -103,17 +109,24 @@ def test_settings_do_not_show_keys() -> None:
     assert "abc123" not in repr(load_settings({"EVALUATOR_API_KEYS": "abc123"}))
 
 
-def test_example_env_file_matches_the_defaults() -> None:
+def test_example_env_file_is_complete_and_shows_the_defaults() -> None:
     lines = Path(".env.example").read_text(encoding="utf-8").splitlines()
     pairs = [line.split("=", 1) for line in lines if line and not line.startswith("#")]
     values = {name: value for name, value in pairs if name.startswith("EVALUATOR_")}
-    example = load_settings(values)
-    assert example.model_dump(exclude={"runs_dir"}) == load_settings({}).model_dump(
-        exclude={"runs_dir"}
-    )
-    assert {name.removeprefix("EVALUATOR_").lower() for name in values} | {"runs_dir"} == set(
-        type(example).model_fields
-    )
+    names = {name.removeprefix("EVALUATOR_").lower() for name in values}
+    assert names | PATH_SETTINGS == set(Settings.model_fields)
+    different = PATH_SETTINGS | {"allowed_hosts", "internal_key"}
+    example = load_settings(values).model_dump(exclude=different)
+    assert example == load_settings({}).model_dump(exclude=different)
+
+
+def test_real_ai_calls_need_an_own_internal_key() -> None:
+    for key in ("", DEMO_INTERNAL_KEY):
+        with pytest.raises(SettingsError, match="INTERNAL_KEY"):
+            load_settings({"EVALUATOR_AI_ENABLED": "true", "EVALUATOR_INTERNAL_KEY": key})
+    assert load_settings(
+        {"EVALUATOR_AI_ENABLED": "true", "EVALUATOR_INTERNAL_KEY": "own"}
+    ).ai_enabled
 
 
 def test_command_line_reads_while_the_service_holds_the_lock(

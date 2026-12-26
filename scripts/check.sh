@@ -17,6 +17,8 @@ step "Tests"
 uv run --no-sync pytest
 step "Licenses"
 uv run --no-sync python -m scripts.check_licenses
+step "Statistical simulations, short version"
+OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m scripts.simulate --short
 step "Docker"
 if [ "${SKIP_DOCKER:-0}" = 1 ]; then
   echo "SKIPPED: SKIP_DOCKER=1"

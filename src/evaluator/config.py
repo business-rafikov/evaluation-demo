@@ -27,9 +27,15 @@ class Settings(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    # Folders and files
     runs_dir: str = "runs"
+    dataset_dir: str = "dataset"
+    evaluation_dir: str = "evaluation"
+    models_file: str = "config/models.yaml"
     api_keys: Annotated[tuple[SecretStr, ...], BeforeValidator(_split)] = ()
     allowed_hosts: Annotated[tuple[str, ...], BeforeValidator(_split)] = ()
+
+    internal_key: SecretStr | None = None
 
     ai_enabled: bool = False
     max_input_tokens: _Positive = 20_000
@@ -49,6 +55,12 @@ class Settings(BaseModel):
     monthly_budget_microusd: _Money = 0
 
 
+# Settings of the installation, not of the user. They are not in .env.example.
+PATH_SETTINGS = {"runs_dir", "dataset_dir", "evaluation_dir", "models_file"}
+# Published in this repository, so it must not protect real money.
+DEMO_INTERNAL_KEY = "demo-internal-key"
+
+
 def load_settings(environ: Mapping[str, str]) -> Settings:
     """Read the settings. An unknown EVALUATOR_ variable is an error, to catch typing mistakes."""
     values = {
@@ -57,10 +69,14 @@ def load_settings(environ: Mapping[str, str]) -> Settings:
         if name.startswith(PREFIX)
     }
     try:
-        return Settings.model_validate(values)
+        settings = Settings.model_validate(values)
     except ValidationError as error:
         # The rejected values are left out: one of them can be a secret.
         problems = "; ".join(
             f"{PREFIX}{str(item['loc'][0]).upper()}: {item['msg']}" for item in error.errors()
         )
         raise SettingsError(f"Invalid settings: {problems}") from None
+    internal = settings.internal_key.get_secret_value() if settings.internal_key else ""
+    if settings.ai_enabled and internal in ("", DEMO_INTERNAL_KEY):
+        raise SettingsError(f"Set your own {PREFIX}INTERNAL_KEY before turning on real AI calls")
+    return settings

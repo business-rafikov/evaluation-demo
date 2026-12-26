@@ -28,6 +28,15 @@ all money limits are 0.
 The highest possible cost of one call is $0.006: 20,000 input and 8,000 output
 tokens at the prices in [ai.md](ai.md).
 
+## How spending is stopped
+
+1. A token is never shorter than one byte, so the number of bytes plus 1,000 is a safe
+   upper limit for input tokens. Longer requests are not sent.
+2. Before every attempt, the maximum cost is reserved on disk under a lock.
+3. Afterwards the real cost replaces it. If it is unknown, for example after a
+   timeout, the full reservation stays.
+4. Days and months are counted in UTC.
+
 ## Expected cost in stage 8
 
 These are estimates. Real token numbers are not measured yet.

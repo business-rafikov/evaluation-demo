@@ -35,6 +35,11 @@ CLASSIFIERS = {
     "MIT License": "MIT",
     "Mozilla Public License 2.0 (MPL 2.0)": "MPL-2.0",
 }
+# The metadata of these packages is not clear. The license files of these versions were read.
+READ_BY_HAND = {
+    ("scipy", "1.18.1"): "BSD-3-Clause",
+    ("patsy", "1.0.3"): "BSD-2-Clause AND PSF-2.0",
+}
 
 
 class LicenseError(ValueError):
@@ -93,6 +98,11 @@ def installed_license(name: str) -> str | None:
     expression = metadata.get("License-Expression")
     if expression:
         return str(expression)
+    if (name, metadata["Version"]) in READ_BY_HAND:
+        return READ_BY_HAND[name, metadata["Version"]]
+    text = str(metadata.get("License") or "")
+    if re.fullmatch(r"[\w.-]+( (OR|AND) [\w.-]+)*", text) and is_allowed(text):
+        return text
     names = {
         value.rsplit("::", 1)[-1].strip()
         for value in metadata.get_all("Classifier") or []
