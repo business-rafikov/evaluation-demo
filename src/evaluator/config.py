@@ -48,6 +48,7 @@ class Settings(BaseModel):
     max_retries: Annotated[int, Field(ge=0)] = 2
     system_timeout_seconds: _Positive = 120
     requests_per_minute: _Positive = 60
+    max_request_bytes: _Positive = 2_000_000
 
     max_cost_per_call_microusd: _Money = 0
     max_cost_per_run_microusd: _Money = 0

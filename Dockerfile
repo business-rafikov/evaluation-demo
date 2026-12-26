@@ -19,6 +19,7 @@ COPY --from=build /app/.venv .venv
 
 FROM base AS evaluator
 COPY src src
+# dataset/, evaluation/ and config/ are mounted by Compose, read-only.
 ENV PYTHONPATH=/app/src EVALUATOR_RUNS_DIR=/data/runs
 # A new volume takes over the owner of this folder.
 RUN mkdir -p /data/runs && chown app /data/runs
@@ -26,9 +27,9 @@ USER app
 ENTRYPOINT ["python", "-m", "evaluator"]
 CMD ["serve", "--host", "0.0.0.0"]
 
-# Tested systems get their own image, without the evaluator code.
-FROM base AS fake
-COPY demo/__init__.py demo/__init__.py
-COPY demo/fake demo/fake
+# Tested systems get their own image, without the evaluator code and without any data.
+FROM base AS demo
+COPY demo demo
 USER app
-CMD ["uvicorn", "--factory", "demo.fake.app:create_app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["uvicorn", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["demo.fake.app:create_app"]

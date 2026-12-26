@@ -23,13 +23,14 @@ status() { curl --noproxy '*' -s -o /dev/null -w '%{http_code}' "$1"; }
 [ "$(status $base/v1/runs)" = 401 ] || fail "API without a key must be refused"
 
 in_evaluator() { docker compose exec -T evaluator python "$@"; }
-for system in fake-a fake-b; do
+for system in fake-a fake-b baseline ai-system; do
   in_evaluator -c "import urllib.request as r; r.urlopen('http://$system:8000/health', timeout=5)" \
     || fail "evaluator can't reach $system"
   docker compose exec -T "$system" python -c "
 import os, socket, sys
-for path in ('/data', '/app/src', '/app/evaluation', '/app/dataset'):
+for path in ('/data', '/app/src', '/app/evaluation', '/app/dataset', '/app/config'):
     if os.path.exists(path): sys.exit(path + ' is visible')
+if 'ANTHROPIC_API_KEY' in os.environ: sys.exit('the provider key is visible')
 try:
     socket.create_connection(('1.1.1.1', 443), timeout=3)
 except OSError:
@@ -49,6 +50,13 @@ done
 second=$(in_evaluator -m evaluator serve --port 9000 2>&1) && fail "a second writer must be refused"
 [[ "$second" == *"already writing"* ]] || fail "unclear message for a second writer: $second"
 in_evaluator -m evaluator runs || fail "reading must work while the service runs"
+
+# Complete runs: fake systems with a known accuracy, and the demo systems with fake AI.
+# The second scenario has the same path and is covered by the tests.
+report=$(in_evaluator -m evaluator run config/runs/fake-systems.yaml 2>/dev/null) || fail "run of the fake systems"
+[[ "$report" == *"## Verdict: "* && "$report" != *INVALID* ]] || fail "unexpected report: $report"
+report=$(in_evaluator -m evaluator run config/runs/anomalies-development.yaml 2>/dev/null) || fail "run of the demo systems"
+[[ "$report" == *"FAKE AI"* && "$report" == *"0 excluded cases"* ]] || fail "unexpected report: $report"
 
 # The runs folder must survive a crash and a new container.
 in_evaluator -c "open('/data/runs/marker', 'w').close()"

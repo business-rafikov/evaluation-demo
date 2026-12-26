@@ -10,7 +10,7 @@ import os
 import re
 import secrets
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from types import TracebackType
 from typing import IO, Any, Literal, Self
@@ -61,6 +61,15 @@ class RunReader:
     def read_report(self, run_id: str, report_format: ReportFormat) -> str:
         """Return the finished report as text."""
         return self._read_text(run_id, f"report.{report_format}")
+
+    def read_report_data(self, run_id: str) -> dict[str, Any] | None:
+        """Return the JSON report, or None if there is no report yet."""
+        try:
+            data: dict[str, Any] = json.loads(self.read_report(run_id, "json"))
+        except RunNotFoundError:
+            self._run_dir(run_id)  # Raises again if the whole run is missing.
+            return None
+        return data
 
     def read_calls(self, run_id: str) -> list[CallRecord]:
         """Return all finished calls of a run."""
@@ -170,9 +179,9 @@ class RunWriter(RunReader):
         """Save one finished call immediately."""
         self._append(self._run_dir(run_id) / CALLS_FILE, record)
 
-    def append_score(self, run_id: str, record: ScoreRecord) -> None:
-        """Save one score."""
-        self._append(self._run_dir(run_id) / SCORES_FILE, record)
+    def append_scores(self, run_id: str, records: Sequence[ScoreRecord]) -> None:
+        """Save scores."""
+        self._append(self._run_dir(run_id) / SCORES_FILE, *records)
 
     def append_cost(self, record: CostRecord) -> None:
         """Save a reservation or a real cost. It is on disk when this returns."""
@@ -203,8 +212,8 @@ class RunWriter(RunReader):
         if self._lock_file.closed:
             raise StorageError("The storage is closed")
 
-    def _append(self, path: Path, record: BaseModel) -> None:
-        line = (record.model_dump_json() + "\n").encode()
+    def _append(self, path: Path, *records: BaseModel) -> None:
+        line = "".join(record.model_dump_json() + "\n" for record in records).encode()
         with self._append_lock:
             self._check_open()
             is_new = not path.exists()

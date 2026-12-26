@@ -13,13 +13,14 @@ class _Record(BaseModel):
 
 
 class RunManifest(_Record):
-    """Everything needed to reproduce a run."""
+    """Everything needed to reproduce a run. settings: model settings and technical limits."""
 
     created_at: AwareDatetime
     seed: _Count
     case_set_hash: str
     prompt_versions: dict[str, str]
     models: dict[str, str]
+    settings: dict[str, Any] = {}
     fake_ai: bool = False
     config: dict[str, Any]
 

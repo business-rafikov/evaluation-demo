@@ -1,8 +1,10 @@
 """The HTTP contract that every tested system follows."""
 
+import json
+import math
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 type _Tokens = Annotated[int, Field(ge=0, strict=True)]
 
@@ -23,7 +25,12 @@ class Usage(BaseModel):
     model: str
     input_tokens: _Tokens
     output_tokens: _Tokens
-    cost_usd: Annotated[float, Field(ge=0, allow_inf_nan=False)]
+    cost_usd: Annotated[float, Field(ge=0, le=1_000_000, allow_inf_nan=False)]
+
+    @property
+    def cost_microusd(self) -> int:
+        """Cost in the unit of this service, rounded up."""
+        return math.ceil(round(self.cost_usd * 1_000_000, 3))
 
 
 class SystemResponse(BaseModel):
@@ -32,6 +39,16 @@ class SystemResponse(BaseModel):
     answer: dict[str, Any]
     explanation: str
     usage: Usage | None = None
+
+    @field_validator("answer")
+    @classmethod
+    def _standard_json(cls, value: dict[str, Any]) -> dict[str, Any]:
+        # NaN and infinity are not JSON, but some parsers accept them.
+        try:
+            json.dumps(value, allow_nan=False)
+        except (ValueError, RecursionError):
+            raise ValueError("NaN and infinity are not allowed") from None
+        return value
 
 
 def openapi_document() -> dict[str, Any]:

@@ -3,6 +3,7 @@
 The judge doesn't know which system wrote the answer. The answer is untrusted data.
 """
 
+from dataclasses import dataclass
 from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -62,9 +63,10 @@ class JudgeScore(BaseModel):
 class JudgeFailedError(Exception):
     """The judge gave no valid score. The case is excluded for both systems."""
 
-    def __init__(self, message: str, spent: Spent) -> None:
+    def __init__(self, message: str, spent: Spent, *, cost_known: bool = True) -> None:
         super().__init__(message)
         self.spent = spent
+        self.cost_known = cost_known
 
 
 def make_input(
@@ -99,26 +101,43 @@ def make_request(data: JudgeInput) -> AIRequest:
     )
 
 
+@dataclass(frozen=True)
+class Judged:
+    """Result of one judge call. cost_known: an external judge may not report its cost."""
+
+    score: JudgeScore
+    model: str
+    spent: Spent
+    cost_known: bool = True
+
+
 async def judge_with_model(
     connector: Connector, run_id: str, model: str, data: JudgeInput
-) -> tuple[JudgeScore, str, Spent]:
-    """Ask a model. Return the score, the model that was used and the cost."""
+) -> Judged:
+    """Ask a model."""
     try:
         reply = await connector.complete(run_id, model, make_request(data))
     except (AIAnswerError, AIServiceError) as error:
         raise JudgeFailedError(str(error), error.spent) from None
-    return _validate(reply.output, data.scale, reply.spent), reply.model, reply.spent
+    return Judged(_validate(reply.output, data.scale, reply.spent), reply.model, reply.spent)
 
 
 async def judge_with_endpoint(
     client: JsonClient, endpoint: Endpoint, data: JudgeInput, timeout_seconds: float
-) -> tuple[JudgeScore, int]:
-    """Ask an external judge. Return the score and the number of attempts."""
+) -> Judged:
+    """Ask an external judge."""
     try:
-        score, attempts = await client.post(endpoint, data, JudgeScore, timeout_seconds)
+        posted = await client.post(endpoint, data, JudgeScore, timeout_seconds)
     except CallFailedError as error:
-        raise JudgeFailedError(str(error), Spent(attempts=error.attempts)) from None
-    return _validate(score.model_dump(), data.scale, Spent(attempts=attempts)), attempts
+        raise JudgeFailedError(
+            str(error), Spent(attempts=error.attempts), cost_known=False
+        ) from None
+    usage = posted.value.usage
+    spent = Spent(attempts=posted.attempts)
+    if usage:
+        spent = Spent(posted.attempts, usage.input_tokens, usage.output_tokens, usage.cost_microusd)
+    score = _validate(posted.value.model_dump(), data.scale, spent)
+    return Judged(score, usage.model if usage else "external", spent, usage is not None)
 
 
 def _validate(output: dict[str, Any], scale: int, spent: Spent) -> JudgeScore:

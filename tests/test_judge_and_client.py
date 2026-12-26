@@ -23,7 +23,7 @@ from evaluator.judge import (
 )
 from evaluator.scoring.criteria import Rubric
 from evaluator.storage import RunWriter
-from evaluator.systems import CallFailedError, Endpoint, JsonClient
+from evaluator.systems import CallFailedError, Endpoint, JsonClient, Posted
 from tests.helpers import ScriptedAdapter, connector, no_wait, ok
 
 RUBRIC = Rubric(name="quality", type="rubric", instructions="Is it clear?", scale=5, min_score=4)
@@ -49,7 +49,7 @@ def storage(tmp_path: Path) -> Iterator[RunWriter]:
 
 def judge(storage: RunWriter, text: str, data: JudgeInput | None = None) -> JudgeScore:
     calls = connector(storage, ScriptedAdapter(ok(text)))
-    return asyncio.run(judge_with_model(calls, "r1", "m", data or judge_input()))[0]
+    return asyncio.run(judge_with_model(calls, "r1", "m", data or judge_input())).score
 
 
 @pytest.mark.parametrize("attack", ATTACKS)
@@ -111,8 +111,8 @@ def post(
     handler: Callable[[httpx2.Request], httpx2.Response],
     url: str = "http://system/answer",
     timeout_seconds: float = 5,
-) -> tuple[SystemResponse, int]:
-    async def run() -> tuple[SystemResponse, int]:
+) -> Posted[SystemResponse]:
+    async def run() -> Posted[SystemResponse]:
         async with httpx2.AsyncClient(transport=httpx2.MockTransport(handler)) as http:
             client = JsonClient(
                 http, ("system",), max_response_bytes=1_000, max_retries=2, wait=no_wait
@@ -133,8 +133,8 @@ def test_client_retries_temporary_problems() -> None:
         httpx2.Response(200, text="{"),
         httpx2.Response(200, json=GOOD),
     ]
-    response, attempts = post(lambda _: replies.pop(0))
-    assert (response.answer, attempts) == ({"sum": 1}, 3)
+    result = post(lambda _: replies.pop(0))
+    assert (result.value.answer, result.attempts) == ({"sum": 1}, 3)
 
 
 @pytest.mark.parametrize(
@@ -214,7 +214,7 @@ def test_external_judge() -> None:
                 http, ("judge",), max_response_bytes=1_000, max_retries=0, wait=no_wait
             )
             data = judge_input(text)
-            return (await judge_with_endpoint(client, Endpoint("http://judge/"), data, 5))[0]
+            return (await judge_with_endpoint(client, Endpoint("http://judge/"), data, 5)).score
 
     assert asyncio.run(run("abc")).score == 3
     with pytest.raises(JudgeFailedError, match="scale"):

@@ -1,6 +1,7 @@
 """HTTP client for tested systems and external judges."""
 
 import asyncio
+import time
 from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass
 
@@ -14,9 +15,19 @@ from evaluator.hosts import check_url
 class CallFailedError(Exception):
     """No valid response after all allowed attempts."""
 
-    def __init__(self, message: str, attempts: int) -> None:
+    def __init__(self, message: str, attempts: int, duration_ms: int) -> None:
         super().__init__(message)
         self.attempts = attempts
+        self.duration_ms = duration_ms
+
+
+@dataclass(frozen=True)
+class Posted[T]:
+    """A valid response. duration_ms is the time of the last attempt."""
+
+    value: T
+    attempts: int
+    duration_ms: int
 
 
 @dataclass(frozen=True)
@@ -58,17 +69,20 @@ class JsonClient:
         response_model: type[T],
         timeout_seconds: float,
         headers_for_attempt: Callable[[], dict[str, str]] = dict,
-    ) -> tuple[T, int]:
-        """Return the validated response and the number of attempts."""
+    ) -> Posted[T]:
+        """Send the body until there is a valid response, or raise CallFailedError."""
         check_url(endpoint.url, self._allowed_hosts)
         attempt = 0
         while True:
             attempt += 1
             extra = headers_for_attempt()
+            start = time.perf_counter()
             try:
                 async with asyncio.timeout(timeout_seconds):
                     content = await self._send(endpoint, body.model_dump_json(), extra)
-                return response_model.model_validate_json(content), attempt
+                return Posted(
+                    response_model.model_validate_json(content), attempt, _milliseconds(start)
+                )
             except TimeoutError:
                 problem = f"No answer within {timeout_seconds:g} seconds"
                 retryable = True
@@ -81,7 +95,7 @@ class JsonClient:
             except _AttemptError as error:
                 problem, retryable = str(error), error.retryable
             if not retryable or attempt > self._max_retries:
-                raise CallFailedError(problem, attempt)
+                raise CallFailedError(problem, attempt, _milliseconds(start))
             await self._wait(attempt)
 
     async def _send(self, endpoint: Endpoint, body: str, extra: dict[str, str]) -> bytes:
@@ -102,3 +116,7 @@ class JsonClient:
                 if len(content) > self._max_response_bytes:
                     raise _AttemptError("The response is too large", retryable=False)
             return content
+
+
+def _milliseconds(start: float) -> int:
+    return round((time.perf_counter() - start) * 1000)

@@ -4,27 +4,39 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-step() { echo; echo "== $1"; }
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+names=() pids=()
 
-step "Lock file and packages"
+# Independent checks run at the same time. The output is shown at the end, check by check.
+start() {
+  local name=$1; shift
+  names+=("$name")
+  "$@" >"$logs/${#names[@]}" 2>&1 &
+  pids+=($!)
+}
+run() { uv run --no-sync "$@"; }
+lint() { run ruff format --check . && run ruff check .; }
+
 uv sync --locked --quiet
-step "Linting"
-uv run --no-sync ruff format --check .
-uv run --no-sync ruff check .
-step "Types"
-uv run --no-sync mypy
-step "Tests"
-uv run --no-sync pytest
-step "Licenses"
-uv run --no-sync python -m scripts.check_licenses
-step "Statistical simulations, short version"
-OPENBLAS_NUM_THREADS=1 uv run --no-sync python -m scripts.simulate --short
-step "Docker"
-if [ "${SKIP_DOCKER:-0}" = 1 ]; then
-  echo "SKIPPED: SKIP_DOCKER=1"
-else
-  scripts/check_docker.sh
-fi
+export OPENBLAS_NUM_THREADS=1
+
+start "Linting" lint
+start "Types" run mypy
+start "Tests: demo systems" run pytest tests/test_demo_systems.py
+start "Tests: all others" run pytest --ignore tests/test_demo_systems.py
+start "Licenses" run python -m scripts.check_licenses
+start "Statistical simulations, short version" run python -m scripts.simulate --short
+if [ "${SKIP_DOCKER:-0}" != 1 ]; then start "Docker" scripts/check_docker.sh; fi
+
+failed=0
+for i in "${!pids[@]}"; do
+  result=passed
+  wait "${pids[$i]}" || { result=FAILED; failed=1; }
+  echo; echo "== ${names[$i]}: $result"
+  cat "$logs/$((i + 1))"
+done
 
 echo
+if [ "$failed" = 1 ]; then echo "Some checks FAILED"; exit 1; fi
 if [ "${SKIP_DOCKER:-0}" = 1 ]; then echo "Passed, but Docker was SKIPPED"; else echo "All checks passed"; fi

@@ -85,7 +85,7 @@ def test_records_are_read_back_unchanged(writer: RunWriter, tmp_path: Path) -> N
         metrics={"f1": 1.0},
     )
     writer.append_call("r1", call())
-    writer.append_score("r1", score)
+    writer.append_scores("r1", [score])
     writer.append_cost(cost(1))
     reader = RunReader(tmp_path)
     assert reader.read_calls("r1") == [call()]

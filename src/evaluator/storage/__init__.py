@@ -7,7 +7,7 @@ from evaluator.storage.errors import (
     RunNotFoundError,
     StorageError,
 )
-from evaluator.storage.files import read_yaml
+from evaluator.storage.files import read_text, read_yaml, write_text
 from evaluator.storage.runs import ReportFormat, RunReader, RunWriter
 
 __all__ = [
@@ -23,5 +23,7 @@ __all__ = [
     "RunReader",
     "RunWriter",
     "StorageError",
+    "read_text",
     "read_yaml",
+    "write_text",
 ]

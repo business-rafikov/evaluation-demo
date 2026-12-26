@@ -44,7 +44,9 @@ def weighted_kappa(
         table[scale.index(x), scale.index(y)] += 1
     if np.max(table.sum(axis=0)) == len(first) and np.max(table.sum(axis=1)) == len(first):
         return None  # Both sources always gave one value, so chance agreement can't be separated.
-    return float(cohens_kappa(table, wt="fc" if len(scale) > 2 else None).kappa)
+    # The library also calculates a standard error, which can fail. We don't use it.
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return float(cohens_kappa(table, wt="fc" if len(scale) > 2 else None).kappa)
 
 
 def numeric_agreement(first: Sequence[float], second: Sequence[float]) -> NumericAgreement:

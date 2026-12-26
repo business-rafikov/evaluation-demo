@@ -24,10 +24,10 @@ x-service: &service
     start_interval: 1s
 
 # Tested systems: no volumes, no secrets, no way to the internet.
-x-fake: &fake
+x-demo: &demo
   <<: *service
-  build: { <<: *build, target: fake }
-  image: evaluation-demo-fake
+  build: { <<: *build, target: demo }
+  image: evaluation-demo-systems
   networks: [systems]
 
 services:
@@ -35,19 +35,41 @@ services:
     <<: *service
     build: { <<: *build, target: evaluator }
     env_file: [{ path: .env, required: false }]
+    environment:
+      EVALUATOR_ALLOWED_HOSTS: ${EVALUATOR_ALLOWED_HOSTS:-baseline,ai-system,fake-a,fake-b,api.anthropic.com}
+      EVALUATOR_INTERNAL_KEY: ${EVALUATOR_INTERNAL_KEY:-demo-internal-key}
     ports: ["127.0.0.1:${EVALUATOR_PORT_ON_HOST:-8000}:8000"]
-    volumes: ["runs:/data/runs"]
+    volumes:
+      - runs:/data/runs
+      - ./config:/app/config:ro
+      - ./dataset:/app/dataset:ro
+      - ./evaluation:/app/evaluation:ro
     networks: [systems, outside]
     depends_on:
+      baseline: { condition: service_healthy }
+      ai-system: { condition: service_healthy }
       fake-a: { condition: service_healthy }
       fake-b: { condition: service_healthy }
 
+  baseline:
+    <<: *demo
+    command: ["demo.baseline.app:create_app"]
+    environment: { OPENBLAS_NUM_THREADS: "1" }
+
+  # It gets AI answers only from the evaluator, so it needs no provider key.
+  ai-system:
+    <<: *demo
+    command: ["demo.ai.app:create_app"]
+    environment:
+      AI_GATEWAY_URL: http://evaluator:8000/internal/ai
+      AI_GATEWAY_KEY: ${EVALUATOR_INTERNAL_KEY:-demo-internal-key}
+
   fake-a:
-    <<: *fake
+    <<: *demo
     environment: { FAKE_ACCURACY: "${FAKE_A_ACCURACY:-0.7}", FAKE_SEED: "1" }
 
   fake-b:
-    <<: *fake
+    <<: *demo
     environment: { FAKE_ACCURACY: "${FAKE_B_ACCURACY:-0.8}", FAKE_SEED: "2" }
 
 networks:

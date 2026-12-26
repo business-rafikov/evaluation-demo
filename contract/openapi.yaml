@@ -77,6 +77,7 @@ components:
         output_tokens:
           $ref: '#/components/schemas/_Tokens'
         cost_usd:
+          maximum: 1000000
           minimum: 0
           title: Cost Usd
           type: number
