@@ -1,0 +1,26 @@
+# Scenario 1 on development cases, for tuning.
+name: Anomaly detection, development
+system_a: { name: Baseline, url: "http://baseline:8000/answer" }
+system_b:
+  name: AI system
+  url: "http://ai-system:8000/answer"
+  internal_ai: { model: claude-haiku-5-5, prompt_version: ai-1 }
+judge: { model: claude-haiku-5-5 }
+case_set: anomalies/development
+criteria:
+  - { name: anomalies, type: set, field: anomalies, keys: [id, type], min_f1: 0.8 }
+  - name: explanation
+    type: rubric
+    scale: 5
+    min_score: 4
+    instructions: >-
+      Does the explanation help a finance employee to check the answer? 5: correct, specific
+      reasons that name the items or numbers that matter. 3: correct but general. 1: wrong,
+      missing or misleading.
+primary_metric: anomalies.passed
+mid: 0.10 # 10 percentage points
+repeats: 3
+significance_level: 0.05
+power: 0.80
+seed: 1
+limits: { budget_usd: 15, timeout_seconds: 120, parallel_calls: 8 }

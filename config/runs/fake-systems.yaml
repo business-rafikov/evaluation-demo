@@ -1,0 +1,11 @@
+# Two fake systems with a known accuracy: A 70%, B 80%. It costs nothing.
+name: Fake systems with known accuracy
+system_a: { name: Fake 70%, url: "http://fake-a:8000/answer" }
+system_b: { name: Fake 80%, url: "http://fake-b:8000/answer" }
+case_set: sums/demo
+criteria:
+  - { name: sum, type: number, field: sum, tolerance: 0 }
+primary_metric: sum.passed
+mid: 0.10 # 10 percentage points
+repeats: 1
+seed: 1
