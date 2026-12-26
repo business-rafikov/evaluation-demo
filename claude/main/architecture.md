@@ -1,0 +1,53 @@
+# Architecture
+
+Status: proposed in stage 1, waiting for the owner's approval.
+Picture: [diagram.md](diagram.md).
+
+## Containers
+
+| Container | Job | Can read | Network |
+| --- | --- | --- | --- |
+| `evaluator` | API, run engine, scoring, statistics, reports, AI connector | `dataset/`, `evaluation/`, `runs/` | internal and outside |
+| `baseline` | Demo system without AI | nothing | internal only |
+| `ai-system` | Demo system with AI | nothing | internal only |
+| `fake-a`, `fake-b` | Fake systems with a known accuracy | nothing | internal only |
+
+Tested systems have no volumes. They get all case data in the request. The
+provider key exists only in `evaluator`.
+
+## Modules
+
+| Module | Job |
+| --- | --- |
+| `config` | Load and validate the run config and `.env` |
+| `storage` | The only module that reads or writes files. Holds the writer lock |
+| `ai` | Provider interface, adapters, AI off switch |
+| `budget` | Reservations, real costs and all limits |
+| `systems` | HTTP client for tested systems, contract validation |
+| `engine` | Call order, repeats, retries, pause and resume |
+| `scoring` | Automatic scores |
+| `judge` | Rubric scores |
+| `stats` | Tests, intervals, verdict. No file or network access |
+| `report` | JSON and Markdown reports |
+| `api`, `cli` | Thin layers over the modules above |
+
+`demo/` holds the demo and fake systems. They don't import the evaluator.
+`generator/` creates `dataset/` and `evaluation/`.
+
+## Main decisions
+
+1. **One writer.** Only the service process writes to `runs/`. Writing commands
+   of the command-line tool call the service API. Reading commands read files
+   directly and work without the service. The lock is an operating system file
+   lock (`flock`), so it disappears if the process crashes.
+2. **Internal AI endpoint.** The AI demo system asks `evaluator` for AI answers,
+   using its own internal key. A request is accepted only while `evaluator` is
+   waiting for that system's answer to the same case. This stops spending outside
+   a run and lets the service count agent steps. The contract stays unchanged.
+3. **One scenario per run.** Each scenario is a separate run with its own primary
+   metric and verdict. There is no combined verdict.
+4. **Primary metric.** The case pass rate in both demo scenarios.
+5. **Judge.** It scores only the `explanation` text, and only the first repeat of
+   each case. It never decides the verdict of the demo scenarios.
+6. **Few dependencies.** Standard library for the command line and the lock,
+   the official Anthropic client, and `httpx` for the OpenAI-compatible adapter.
