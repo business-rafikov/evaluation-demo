@@ -28,8 +28,10 @@ and its `runs/` folder are temporary. The reason is confirmed again before any
 workflow is created.
 
 ## Working rules
+
 - Before every commit, run `scripts/check.sh`. It needs Docker and `uv`. In the cloud
-  environment, start the Docker daemon first with `dockerd`.
+  environment, start the Docker daemon first with `dockerd`. The checks run at the
+  same time and take about three minutes.
 - If Docker can't run, use `SKIP_DOCKER=1 scripts/check.sh` and report that it was
   skipped.
 - After changing `contract.py`, run `uv run python -m scripts.write_contract`.

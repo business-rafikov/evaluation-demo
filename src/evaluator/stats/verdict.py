@@ -166,7 +166,7 @@ def decide(comparison: Comparison | None, plan: Plan, excluded: int, unfinished:
     if comparison.cases >= comparison.cases_needed:
         notes.append(
             "The run already has the calculated number of cases. The real difference is probably "
-            "close to the MID, so that a new run of the same size can also end without a decision."
+            "close to the MID, so a new run of the same size can also end without a decision."
         )
     return Decision(
         Verdict.NOT_ENOUGH_DATA,

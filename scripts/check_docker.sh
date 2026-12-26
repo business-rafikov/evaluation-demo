@@ -55,13 +55,24 @@ in_evaluator -m evaluator runs || fail "reading must work while the service runs
 # The second scenario has the same path and is covered by the tests.
 report=$(in_evaluator -m evaluator run config/runs/fake-systems.yaml 2>/dev/null) || fail "run of the fake systems"
 [[ "$report" == *"## Verdict: "* && "$report" != *INVALID* ]] || fail "unexpected report: $report"
-report=$(in_evaluator -m evaluator run config/runs/anomalies-development.yaml 2>/dev/null) || fail "run of the demo systems"
-[[ "$report" == *"FAKE AI"* && "$report" == *"0 excluded cases"* ]] || fail "unexpected report: $report"
 
-# The runs folder must survive a crash and a new container.
-in_evaluator -c "open('/data/runs/marker', 'w').close()"
-docker compose kill evaluator >/dev/null 2>&1
-docker compose up --detach --wait --force-recreate evaluator >/dev/null 2>&1 || fail "restart after a crash"
-in_evaluator -c "open('/data/runs/marker').close()" || fail "the runs folder was lost"
+# A crash in the middle of a run must not lose or repeat finished calls.
+run_id=$(in_evaluator -m evaluator run config/runs/anomalies-development.yaml --no-wait | awk '{print $2}')
+sleep 2
+docker compose kill --signal KILL evaluator >/dev/null 2>&1
+docker compose up --detach --wait evaluator >/dev/null 2>&1 || fail "restart after a crash"
+[[ "$(in_evaluator -m evaluator status "$run_id")" == *interrupted* ]] || fail "the crash was not in the middle of the run"
+report=$(in_evaluator -m evaluator resume "$run_id" 2>/dev/null) || fail "resume"
+[[ "$report" == *"FAKE AI"* && "$report" == *" 0 excluded cases"* && "$report" == *" 0 unfinished"* ]] \
+  || fail "unexpected report: $report"
+in_evaluator -c "
+import json, sys
+calls = [json.loads(line) for line in open('/data/runs/$run_id/calls.jsonl')]
+keys = [(c['system'], c['case_id'], c['repeat']) for c in calls if c['kind'] == 'system']
+sys.exit(len(keys) != 1200 or len(set(keys)) != 1200)" || fail "calls were lost or repeated"
+
+# The runs folder must survive a new container.
+docker compose up --detach --wait --force-recreate evaluator >/dev/null 2>&1 || fail "new container"
+[[ "$(in_evaluator -m evaluator runs)" == *"$run_id"* ]] || fail "the runs folder was lost"
 
 echo "Docker: all checks passed"

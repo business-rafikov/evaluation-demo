@@ -98,9 +98,11 @@ class Connector:
         return model.provider == "fake" or bool(os.environ.get(model.api_key_env))
 
     def max_cost(self, name: str) -> int:
-        """Highest possible cost of one attempt."""
+        """Highest possible cost of one attempt with the real model."""
         limits = self._limits
-        return self.model(name).cost_microusd(limits.max_input_tokens, limits.max_output_tokens)
+        return self.configured(name).cost_microusd(
+            limits.max_input_tokens, limits.max_output_tokens
+        )
 
     async def complete(self, run_id: str, name: str, request: AIRequest) -> AIReply:
         """Return a valid answer. BudgetExceededError passes through, so that the run pauses."""

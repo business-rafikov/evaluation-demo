@@ -229,7 +229,9 @@ def test_complete_demo_run(tmp_path: Path, scenario: str) -> None:
     async def go() -> None:
         async with whole_demo(tmp_path) as http:
             plan = (await http.post("/v1/runs/plan", json=config)).json()
-            assert (plan["system_calls"], plan["max_cost_usd"], plan["fake_ai"]) == (72, 0, True)
+            assert (plan["system_calls"], plan["fake_ai"]) == (72, True)
+            # 36 answers x 4 steps and 24 judge calls, each at most $0.006.
+            assert plan["real_ai_max_cost_usd"] == pytest.approx(168 * 0.006)
             started = await http.post("/v1/runs", json=config)
             assert started.status_code == 202
             run_id = started.json()["run_id"]

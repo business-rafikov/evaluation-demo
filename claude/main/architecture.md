@@ -18,7 +18,9 @@ provider key exists only in `evaluator`.
 
 | Module | Job |
 | --- | --- |
-| `config` | Load and validate the run config and `.env` |
+| `config` | Load and validate the settings from `.env` |
+| `run_config` | The config of one run and all checks before the first call |
+| `service` | Connects all parts |
 | `contract` | The HTTP contract for tested systems. `contract/openapi.yaml` is generated from it |
 | `records` | Models of all stored records |
 | `storage` | The only module that reads or writes files. Holds the writer lock |
@@ -26,13 +28,19 @@ provider key exists only in `evaluator`.
 | `gateway` | Internal AI endpoint: open calls and the step limit |
 | `budget` | Reservations, real costs and money limits |
 | `systems` | HTTP client for tested systems, contract validation |
-| `engine` | Call order, repeats, retries, pause and resume |
+| `engine` | Call order, exclusions, pause and resume |
+| `analysis` | From finished calls to scores, comparison and verdict |
+| `labels` | File for human labels |
 | `scoring` | Automatic scores |
 | `judge` | Rubric scores |
 | `stats` | Tests, intervals, verdict. No file or network access |
 | `report` | JSON and Markdown reports |
 | `api`, `cli` | Thin layers over the modules above |
 | `access` | API keys and request limit |
+
+A retry of a tested system starts its AI steps again. When this service or the judge
+fails on more than 5% of cases, the run pauses instead of wasting money. A resume then
+tries those cases again.
 
 `demo/` holds the demo and fake systems. They don't import the evaluator.
 Fake systems can answer without an answer

@@ -19,6 +19,7 @@ from evaluator.config import load_settings
 from evaluator.engine import Engine, EngineError
 from evaluator.gateway import CALL_HEADER, Gateway, GatewayRequest, NotAllowedError
 from evaluator.labels import LabelError, parse
+from evaluator.report import _text
 from evaluator.run_config import ConfigError, RunConfig
 from evaluator.storage import (
     Case,
@@ -483,7 +484,7 @@ def test_dry_run_makes_no_calls(world: World) -> None:
     assert plan.system_calls == 160
     assert plan.max_ai_calls == 80 * 4
     assert plan.max_judge_calls == 80
-    assert plan.max_cost_microusd == (320 + 80) * 6_000
+    assert plan.real_ai_max_cost_microusd == (320 + 80) * 6_000
     assert not world.calls
     assert not (world.path / "runs" / "costs.jsonl").exists()
 
@@ -576,3 +577,8 @@ def test_labels_hide_the_system_and_the_judge(world: World) -> None:
     for bad in ("a,b\n1,2", f"{lines[0]}\nxyz,,,,,,4", f"{lines[0]}\n{first},,,,,,6"):
         with pytest.raises(LabelError):
             parse(bad, run_id, judged_config(), calls)
+
+
+def test_report_text_from_outside_can_not_change_the_page() -> None:
+    assert _text("<script>x</script> | a\n# b") == "&lt;script>x&lt;/script> \\| a # b"
+    assert _text("< 0.001") == "< 0.001"

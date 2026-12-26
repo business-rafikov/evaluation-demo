@@ -1,0 +1,153 @@
+{
+  "run_id": "20261226-154423-d835",
+  "name": "Fake systems with known accuracy",
+  "status": "finished",
+  "stop_reason": null,
+  "created_at": "2026-12-26T15:44:23.567143+00:00",
+  "report_written_at": "2026-12-26T15:44:26.018042+00:00",
+  "systems": {
+    "A": "Fake 70%",
+    "B": "Fake 80%"
+  },
+  "case_set": "sums/demo",
+  "case_set_hash": "e356a8aa65613af5e46a17624a794b039926999e212fdebbc4a1c25fd0bac2e1",
+  "seed": 1,
+  "models": {},
+  "prompt_versions": {},
+  "fake_ai": false,
+  "warnings": [],
+  "verdict": {
+    "result": "NOT ENOUGH DATA",
+    "rule": "The data shows neither a clear winner nor that the systems are equivalent.",
+    "notes": [
+      "The run already has the calculated number of cases. The real difference is probably close to the MID, so a new run of the same size can also end without a decision."
+    ],
+    "cases_needed": 341,
+    "limitations": [
+      "The verdict covers only the primary metric on this case set. It doesn't cover cost, speed or other kinds of cases.",
+      "With one repeat, the report can't show how much the answers vary."
+    ]
+  },
+  "plan": {
+    "test": "mcnemar",
+    "is_rate": true,
+    "higher_is_better": true,
+    "repeats": 1,
+    "mid": 0.1,
+    "significance_level": 0.05,
+    "power": 0.8,
+    "planned_cases": 450
+  },
+  "primary": {
+    "metric": "sum.passed",
+    "is_rate": true,
+    "higher_is_better": true,
+    "cases": 450,
+    "mean_a": 0.7177777777777777,
+    "mean_b": 0.7711111111111111,
+    "interval_a": {
+      "low": 0.674485203083502,
+      "high": 0.757383671367293,
+      "level": 0.95,
+      "method": "Wilson interval"
+    },
+    "interval_b": {
+      "low": 0.7300967353274895,
+      "high": 0.8075359451112553,
+      "level": 0.95,
+      "method": "Wilson interval"
+    },
+    "difference": 0.05333333333333334,
+    "interval_95": {
+      "low": -0.0044444444444444444,
+      "high": 0.1111111111111111,
+      "level": 0.95,
+      "method": "Bootstrap over cases"
+    },
+    "interval_90": {
+      "low": 0.0044444444444444444,
+      "high": 0.10222222222222223,
+      "level": 0.9,
+      "method": "Bootstrap over cases"
+    },
+    "test": "mcnemar",
+    "p_value": 0.08618731332869531,
+    "variance": 0.3980400890868596,
+    "cases_needed": 341,
+    "p_holm": null
+  },
+  "secondary": [
+    {
+      "metric": "sum.absolute_error",
+      "is_rate": false,
+      "higher_is_better": false,
+      "cases": 450,
+      "mean_a": 0.2822222222222222,
+      "mean_b": 0.2288888888888889,
+      "interval_a": {
+        "low": 0.24222222222222223,
+        "high": 0.3244444444444444,
+        "level": 0.95,
+        "method": "Bootstrap over cases"
+      },
+      "interval_b": {
+        "low": 0.19111111111111112,
+        "high": 0.26666666666666666,
+        "level": 0.95,
+        "method": "Bootstrap over cases"
+      },
+      "difference": -0.05333333333333334,
+      "interval_95": {
+        "low": -0.1111111111111111,
+        "high": 0.0044444444444444444,
+        "level": 0.95,
+        "method": "Bootstrap over cases"
+      },
+      "interval_90": {
+        "low": -0.10222222222222223,
+        "high": -0.0044444444444444444,
+        "level": 0.9,
+        "method": "Bootstrap over cases"
+      },
+      "test": "permutation",
+      "p_value": 0.082,
+      "variance": 0.3980400890868596,
+      "cases_needed": 341,
+      "p_holm": 0.082
+    }
+  ],
+  "sets": [],
+  "agreement": [],
+  "use": {
+    "A": {
+      "calls": 450,
+      "failed": 0,
+      "known_costs": 450,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "median_ms": 7.0,
+      "p95_ms": 8.0,
+      "coverage": {},
+      "cost_usd": 0.0
+    },
+    "B": {
+      "calls": 450,
+      "failed": 0,
+      "known_costs": 450,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "median_ms": 7.0,
+      "p95_ms": 8.0,
+      "coverage": {},
+      "cost_usd": 0.0
+    }
+  },
+  "judge_cost_usd": 0.0,
+  "cases": {
+    "planned": 450,
+    "compared": 450,
+    "unfinished": 0
+  },
+  "failed": [],
+  "excluded": []
+}

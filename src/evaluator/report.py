@@ -1,5 +1,6 @@
 """Reports in JSON and Markdown. The Markdown text is made only from the JSON data."""
 
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -194,11 +195,14 @@ def _verdict(data: dict[str, Any]) -> Iterable[str]:
     yield f"## Verdict: {result}"
     yield f"**Rule:** {verdict['rule']}"
     yield from verdict["notes"]
-    if verdict["cases_needed"]:
+    needed, compared = verdict["cases_needed"], data["cases"]["compared"]
+    if needed and needed > compared:
         yield (
-            f"**Cases needed:** {verdict['cases_needed']} in total, in a new run with the number "
-            "fixed in advance. Don't add cases to this run."
+            f"**Cases needed:** {needed} in total, in a new run with the number fixed in advance. "
+            "Don't add cases to this run."
         )
+    elif needed:
+        yield f"**Cases needed:** {needed} in total by calculation. This run had {compared}."
     yield "**Limitations**"
     yield "\n".join(f"- {item}" for item in verdict["limitations"])
 
@@ -293,7 +297,7 @@ def _agreement(data: dict[str, Any]) -> Iterable[str]:
                 str(passed["answers"]),
                 f"{passed['raw']:.1%}",
                 _optional(passed["kappa"]),
-                _optional(item["weighted_kappa"]),
+                _optional(item["weighted_kappa"]) if numeric else "-",
                 _optional(numeric["spearman"]) if numeric else "-",
                 f"{numeric['mean_difference']:+.2f}" if numeric else "-",
             ]
@@ -378,7 +382,8 @@ def _details(data: dict[str, Any]) -> Iterable[str]:
         f"- Seed: {data['seed']}",
         f"- Significance level {plan['significance_level']:g}, target power {plan['power']:g}",
     ]
-    lines += [f"- Model of {role}: `{model}`" for role, model in data["models"].items()]
+    fake = " (replaced by fake AI in this run)" if data["fake_ai"] else ""
+    lines += [f"- Model of {role}: `{model}`{fake}" for role, model in data["models"].items()]
     lines += [
         f"- Prompt version of {role}: `{version}`"
         for role, version in data["prompt_versions"].items()
@@ -394,7 +399,8 @@ def _table(head: Sequence[str], rows: Iterable[Sequence[str]]) -> str:
 def _text(value: str) -> str:
     # Error texts can come from outside, so they must not change the page.
     clean = " ".join(str(value).split())[:300]
-    return clean.replace("|", "\\|").replace("<", "&lt;")
+    # "< 0.001" stays readable, but HTML tags don't work.
+    return re.sub(r"<(?=\S)", "&lt;", clean.replace("|", "\\|"))
 
 
 def _value(value: float, rate: bool) -> str:

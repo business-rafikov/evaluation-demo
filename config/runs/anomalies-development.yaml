@@ -1,6 +1,6 @@
 # Scenario 1 on development cases, for tuning.
 name: Anomaly detection, development
-system_a: { name: Baseline, url: "http://baseline:8000/answer" }
+system_a: { name: Baseline, url: "http://baseline:8000/answer", model_family: none }
 system_b:
   name: AI system
   url: "http://ai-system:8000/answer"

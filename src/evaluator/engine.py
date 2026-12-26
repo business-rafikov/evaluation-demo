@@ -53,14 +53,17 @@ class EngineError(Exception):
 
 @dataclass(frozen=True)
 class CallPlan:
-    """Result of a dry run. Costs are in micro-dollars and cover only calls of this service."""
+    """Result of a dry run. Costs are for real AI, also while fake_ai is true.
+
+    They cover only the calls that this service pays for.
+    """
 
     cases: int
     system_calls: int
     max_ai_calls: int
     max_judge_calls: int
-    max_cost_microusd: int
-    max_cost_with_retries_microusd: int
+    real_ai_max_cost_microusd: int
+    real_ai_max_cost_with_retries_microusd: int
     run_limit_microusd: int
     fake_ai: bool
 
@@ -145,8 +148,8 @@ class Engine:
             system_calls=answers * 2,
             max_ai_calls=ai_calls,
             max_judge_calls=judge_calls,
-            max_cost_microusd=cost,
-            max_cost_with_retries_microusd=with_retries,
+            real_ai_max_cost_microusd=cost,
+            real_ai_max_cost_with_retries_microusd=with_retries,
             run_limit_microusd=self._run_limit(config),
             fake_ai=self._fake_ai(config),
         )

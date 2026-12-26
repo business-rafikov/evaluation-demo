@@ -20,11 +20,13 @@ Times have a time zone. Money is in whole micro-dollars (1,000,000 = 1 USD).
 
 ## Formats
 
-**config.yaml:** `created_at`, `seed`, `case_set_hash`, `prompt_versions` (name:
-version), `models` (role: model name),
-`fake_ai`, `config` (the exact run config).
+**config.yaml:** `created_at`, `seed`, `case_set_hash`, `prompt_versions` (role:
+version), `models` (role: model name), `settings` (number of cases, model settings and
+technical limits), `fake_ai`, `config` (the exact run config).
 
-**calls.jsonl:** one line per finished call, after all retries.
+**calls.jsonl:** one line per finished call, after all retries. If the same call
+appears twice, the later line counts: a failure of this service is tried again on
+resume.
 
 | Field | Meaning |
 | --- | --- |
@@ -40,6 +42,13 @@ version), `models` (role: model name),
 **scores.jsonl:** `source` (`automatic` or `judge`), `criterion`, `system`,
 `case_id`, `repeat`, `metrics` (name: value), `passed`, `error` (why an answer could
 not be scored).
+
+**labels.csv:** `label_id`, `criterion`, `question`, `reference`, `answer`,
+`explanation`, `score`. A person fills in `score`. The random-looking label id hides the
+system. Rows without a score are skipped.
+
+**report.json:** everything in the report, with exact numbers. `report.md` is made
+only from it.
 
 **costs.jsonl:** `type` (`reserved` or `real`), `reservation_id`, `run_id`, `at`,
 `amount_microusd`. A reservation without a real cost counts as fully spent.
