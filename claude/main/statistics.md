@@ -48,7 +48,7 @@ which is the hardest situation.
 With 450 cases and equal systems, a wrong "better" verdict appeared in 0.3-5.1%
 of runs. The 95% interval contained the true difference in 94.3-95.5% of runs.
 
-**Proposal: 450 final cases and 200 development cases per scenario.**
+**Decision: 450 final cases and 200 development cases per scenario.**
 
 - 450 still leaves 427 cases if the allowed 5% are excluded.
 - If the systems' errors tend to be opposite, even 450 can be too few. The
@@ -63,13 +63,13 @@ of runs. The 95% interval contained the true difference in 94.3-95.5% of runs.
 These figures come from a stage 1 calculation. Stage 3 repeats it with the real
 statistics module and commits the code.
 
-## Proposed additions to the rules
+## Additions to the rules (approved)
 
 1. **Minimum for EQUIVALENT: 100 cases.** The bootstrap is unreliable in small
    runs. If A and B never differ, the interval has zero width and the verdict is
    EQUIVALENT even with a few cases. In one simulation with a real 10-point
    difference and 20 cases, this wrong verdict appeared in 12% of runs, instead
-   of at most 5%. Below 100 cases the verdict would be NOT ENOUGH DATA.
+   of at most 5%. Below 100 cases the verdict is NOT ENOUGH DATA.
 2. **Pass rate when every case has the same result.** The bootstrap would give an
    interval of zero width, for example 100% to 100%. Use the Wilson interval on
    the number of cases (or companies) instead, and say so in the report.

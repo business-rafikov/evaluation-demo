@@ -1,28 +1,34 @@
 # Progress
 
-- **Current stage:** 1, finished and waiting for the owner's approval.
-- **Next step:** after approval, stage 2: skeleton, Docker, file storage, local
-  checks and fake systems.
+- **Current stage:** 2, finished.
+- **Next step:** stage 3: statistics module with simulations.
 
 ## Finished
 
-- 2026-12-26: preparatory check and owner's decisions
-  ([approvals.md](approvals.md)).
-- 2026-12-26: stage 1 documents: [architecture](architecture.md),
-  [diagram](diagram.md), [coding rules](coding.md),
-  [power calculation](statistics.md), [limits and costs](costs.md),
-  [security](security.md), [AI](ai.md), [environment](workflow.md).
+- Stage 1: architecture, power calculation, limits, coding rules. Approved.
+- Stage 2:
+  - file storage with writer lock, crash safety and resume ([storage.md](storage.md))
+  - service with health check, API keys, request limit, list of runs and reports
+  - command-line tool: `serve`, `runs`, `report`
+  - contract for tested systems: `contract/openapi.yaml`
+  - fake systems with a known accuracy
+  - Docker Compose with separated containers
+  - local checks: `scripts/check.sh`
 
-## Waiting for approval
+## What doesn't work yet
 
-1. Architecture and its main decisions.
-2. 450 final and 200 development cases per scenario.
-3. The two additions to the statistics rules.
-4. The technical limits. Money limits are set by stage 8.
+- No evaluation can be started. `docker compose up` starts the service and two fake
+  systems, but nothing calls them yet.
+- The limits are read and validated, but only the request limit is enforced.
+- Without an API key in `.env`, only the health check is available.
+- The simulation part of the local checks comes with stage 3.
+- `dataset/` and `evaluation/` don't exist yet.
 
 ## Open problems
 
 - The real model can probably not be used from the cloud environment.
 - Paid results can be lost with the cloud machine, unless they are saved elsewhere.
 - Expected costs are estimates until real token numbers are measured.
-- There is no code yet. The power calculation is repeated and committed in stage 3.
+- `httpx` or `httpx2`: the web framework's test client now requires `httpx2`, the
+  successor of `httpx`. It is used only in tests. Before stage 6, the owner decides
+  which one the service uses.

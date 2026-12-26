@@ -21,3 +21,15 @@ main instructions.
 Notes:
 - Decision 10 follows the rule in `CLAUDE.md`: the number is calculated and
   fixed before a run, never increased to make a result significant.
+
+## 2026-12-26, stage 1
+
+The owner approved:
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| 11 | Architecture | As described in [architecture.md](architecture.md). |
+| 12 | Number of cases | 450 final and 200 development cases per scenario. |
+| 13 | EQUIVALENT verdict | Needs at least 100 cases. With fewer, the verdict is NOT ENOUGH DATA. |
+| 14 | Pass rate when all cases have the same result | Wilson interval instead of the bootstrap, mentioned in the report. |
+| 15 | Technical limits | As listed in [costs.md](costs.md). Money limits stay at 0 until the owner sets them. |

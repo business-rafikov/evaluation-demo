@@ -1,6 +1,6 @@
 # Security
 
-Status: proposed in stage 1. Completed when the code exists.
+Completed step by step. [progress.md](progress.md) shows what exists already.
 
 | Risk | Protection |
 | --- | --- |

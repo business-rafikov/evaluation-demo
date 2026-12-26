@@ -1,0 +1,61 @@
+name: evaluation-demo
+
+x-build: &build
+  context: .
+  # Only for networks with a proxy, see claude/main/workflow.md.
+  network: ${BUILD_NETWORK:-default}
+  secrets: [build_ca]
+
+x-service: &service
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+    interval: 10s
+    timeout: 3s
+    retries: 5
+    start_period: 30s
+    start_interval: 1s
+
+# Tested systems: no volumes, no secrets, no way to the internet.
+x-fake: &fake
+  <<: *service
+  build: { <<: *build, target: fake }
+  image: evaluation-demo-fake
+  networks: [systems]
+
+services:
+  evaluator:
+    <<: *service
+    build: { <<: *build, target: evaluator }
+    env_file: [{ path: .env, required: false }]
+    ports: ["127.0.0.1:${EVALUATOR_PORT_ON_HOST:-8000}:8000"]
+    volumes: ["runs:/data/runs"]
+    networks: [systems, outside]
+    depends_on:
+      fake-a: { condition: service_healthy }
+      fake-b: { condition: service_healthy }
+
+  fake-a:
+    <<: *fake
+    environment: { FAKE_ACCURACY: "${FAKE_A_ACCURACY:-0.7}", FAKE_SEED: "1" }
+
+  fake-b:
+    <<: *fake
+    environment: { FAKE_ACCURACY: "${FAKE_B_ACCURACY:-0.8}", FAKE_SEED: "2" }
+
+networks:
+  systems: { internal: true }
+  outside: {}
+
+volumes:
+  runs: {}
+
+secrets:
+  build_ca: { file: "${BUILD_CA_FILE:-/dev/null}" }

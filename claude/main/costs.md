@@ -1,9 +1,9 @@
 # Costs and limits
 
-Status: proposed in stage 1. The owner sets the money limits by stage 8. Until
-then the AI switch is off and all money limits are 0.
+The owner sets the money limits by stage 8. Until then the AI switch is off and
+all money limits are 0.
 
-## Proposed limits (`.env`)
+## Limits (`.env`)
 
 | Limit | Value |
 | --- | --- |

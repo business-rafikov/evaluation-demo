@@ -1,6 +1,5 @@
 # Architecture
 
-Status: proposed in stage 1, waiting for the owner's approval.
 Picture: [diagram.md](diagram.md).
 
 ## Containers
@@ -20,6 +19,8 @@ provider key exists only in `evaluator`.
 | Module | Job |
 | --- | --- |
 | `config` | Load and validate the run config and `.env` |
+| `contract` | The HTTP contract for tested systems. `contract/openapi.yaml` is generated from it |
+| `records` | Models of all stored records |
 | `storage` | The only module that reads or writes files. Holds the writer lock |
 | `ai` | Provider interface, adapters, AI off switch |
 | `budget` | Reservations, real costs and all limits |
@@ -30,9 +31,11 @@ provider key exists only in `evaluator`.
 | `stats` | Tests, intervals, verdict. No file or network access |
 | `report` | JSON and Markdown reports |
 | `api`, `cli` | Thin layers over the modules above |
+| `access` | API keys and request limit |
 
 `demo/` holds the demo and fake systems. They don't import the evaluator.
-`generator/` creates `dataset/` and `evaluation/`.
+Fake systems can answer without an answer
+key because their task is trivial: adding numbers. `generator/` creates `dataset/` and `evaluation/`.
 
 ## Main decisions
 

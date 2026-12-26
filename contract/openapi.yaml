@@ -1,0 +1,92 @@
+openapi: 3.1.0
+info:
+  title: Contract for tested systems
+  version: 1.0.0
+  description: 'Generated from src/evaluator/contract.py by scripts/write_contract.py.
+    The path is an example: the endpoint is set in the run config.'
+paths:
+  /answer:
+    post:
+      operationId: answer
+      summary: Answer one case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemRequest'
+      responses:
+        '200':
+          description: The answer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemResponse'
+components:
+  schemas:
+    SystemRequest:
+      additionalProperties: false
+      description: One case. It must never contain the answer key, criteria or the
+        other system's answer.
+      properties:
+        case_id:
+          minLength: 1
+          title: Case Id
+          type: string
+        question:
+          title: Question
+          type: string
+        data:
+          additionalProperties: true
+          title: Data
+          type: object
+      required:
+      - case_id
+      - question
+      - data
+      title: SystemRequest
+      type: object
+    SystemResponse:
+      description: The answer of a tested system. Unknown extra fields are ignored.
+      properties:
+        answer:
+          additionalProperties: true
+          title: Answer
+          type: object
+        explanation:
+          title: Explanation
+          type: string
+        usage:
+          anyOf:
+          - $ref: '#/components/schemas/Usage'
+          - type: 'null'
+          default: null
+      required:
+      - answer
+      - explanation
+      title: SystemResponse
+      type: object
+    Usage:
+      description: What the answer cost, as reported by the tested system.
+      properties:
+        model:
+          title: Model
+          type: string
+        input_tokens:
+          $ref: '#/components/schemas/_Tokens'
+        output_tokens:
+          $ref: '#/components/schemas/_Tokens'
+        cost_usd:
+          minimum: 0
+          title: Cost Usd
+          type: number
+      required:
+      - model
+      - input_tokens
+      - output_tokens
+      - cost_usd
+      title: Usage
+      type: object
+    _Tokens:
+      minimum: 0
+      type: integer
