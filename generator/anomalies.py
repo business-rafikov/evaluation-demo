@@ -40,7 +40,8 @@ usual one. Report the ID of the first payment to the different account.
 for example 2025-03.
 - balance_mismatch: opening balance + incoming - outgoing is not equal to the closing balance. \
 Report the period.
-A payment or change that is explained in the notes is not an anomaly. There can be no anomalies.
+A payment or change that is explained in the notes is not an anomaly.
+Some companies have no anomalies. Then return an empty list.
 Answer format: {"anomalies": [{"id": "...", "type": "..."}]}"""
 
 TYPES = (

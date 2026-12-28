@@ -1,7 +1,10 @@
 # Datasets
 
 All companies, accounts and amounts are invented. `uv run python -m generator` writes
-the same files again from a fixed seed. The files hold only our own generated data.
+the same files again from a fixed seed. The code in `generator/` holds the text of each
+question next to the rules for its data, because both must match. Systems and the service
+use only the generated files: inputs in `dataset/`, questions and answer keys in
+`evaluation/`. The files hold only our own generated data.
 
 | Case set | Cases | Use |
 | --- | --- | --- |
