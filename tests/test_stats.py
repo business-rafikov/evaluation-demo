@@ -1,4 +1,4 @@
-"""Statistics compared with published examples and independent calculations."""
+"""Statistics compared with published examples."""
 
 import numpy as np
 import pytest
@@ -20,7 +20,8 @@ from evaluator.stats.estimates import (
 )
 from evaluator.stats.verdict import Plan, Verdict, choose_test, compare, decide
 
-# Darwin's data on plant heights, used by Fisher (1935) for the first paired permutation test.
+# Darwin's data on plant heights, used by Fisher (1935) for the first
+# paired permutation test.
 DARWIN = [49, -67, 8, 16, 6, 23, 28, 41, 14, 29, 56, 24, 75, 60, -48]
 
 
@@ -63,7 +64,8 @@ def test_wilson_matches_newcombe_1998(passed: int, cases: int, low: float, high:
 
 
 def test_mcnemar_matches_binomial_test() -> None:
-    # Agresti, Categorical Data Analysis: 150 and 86 people changed their opinion.
+    # Agresti, Categorical Data Analysis: 150 and 86 people changed
+    # their opinion.
     expected = stats.binomtest(86, 236, 0.5).pvalue
     assert mcnemar_test(outcomes(794, 150, 86, 570)) == pytest.approx(expected, rel=1e-9)
     assert mcnemar_test(outcomes(5, 0, 0, 5)) == 1.0
@@ -131,7 +133,8 @@ def test_holm_example() -> None:
 
 
 def test_kappa_matches_published_example() -> None:
-    # 50 grant applications, two readers: 20 yes/yes, 5 yes/no, 10 no/yes, 15 no/no.
+    # 50 grant applications, two readers: 20 yes/yes, 5 yes/no, 10
+    # no/yes, 15 no/no.
     first = [True] * 25 + [False] * 25
     second = [True] * 20 + [False] * 5 + [True] * 10 + [False] * 15
     result = pass_agreement(first, second)

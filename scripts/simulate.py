@@ -1,7 +1,8 @@
-"""Check the pass marks of the statistics with simulated runs of two fake systems.
+"""Check the pass marks of the statistics with simulated runs.
 
-Full version: 2,000 runs per setting, compared with the pass marks in CLAUDE.md.
-Short version (--short): 200 runs. It fails only if the result can't be explained by chance.
+Full version: 2,000 runs per setting, compared with the pass marks in
+CLAUDE.md. Short version (--short): 200 runs. It fails only if the
+result can't be explained by chance.
 """
 
 import argparse
@@ -20,13 +21,17 @@ from evaluator.stats.verdict import Plan, Verdict, choose_test, compare, decide
 MID, LEVEL, POWER = 0.10, 0.05, 0.80
 MAX_FALSE_ALARMS, MIN_POWER, COVERAGE = 0.06, 0.75, (0.93, 0.97)
 CHANCE = 0.001
-# Fewer than in real runs, to save time. This makes the simulated results slightly less exact.
+# Fewer than in real runs, to save time. This makes the simulated
+# results slightly less exact.
 RESAMPLES = 1_999
 
 
 @dataclass(frozen=True)
 class Setting:
-    """One pair of fake systems. shared: both systems find the same cases difficult."""
+    """One pair of fake systems.
+
+    shared: both systems find the same cases difficult.
+    """
 
     name: str
     accuracy_a: float
@@ -74,7 +79,8 @@ def draw(setting: Setting, cases: int, seed: int) -> PairedScores:
     companies = [str(number // setting.cases_per_company) for number in range(cases)]
     means = []
     for system in systems:
-        # Cases of one company get the same difficulty, so they are fully dependent.
+        # Cases of one company get the same difficulty, so they are
+        # fully dependent.
         rates = {
             company: float(np.mean([system.is_correct(company) for _ in range(setting.repeats)]))
             for company in dict.fromkeys(companies)
@@ -94,7 +100,7 @@ def make_plan(setting: Setting, cases: int) -> Plan:
 
 
 def calculate_cases(setting: Setting) -> int:
-    """Number of cases from the MID and the variation in a large pilot."""
+    """Return the cases needed for the MID, from a large pilot."""
     pilot = draw(setting, 20_000, 10_000_000)
     return cases_needed(float(np.var(pilot.b - pilot.a, ddof=1)), MID, LEVEL, POWER, 100)
 
@@ -111,7 +117,10 @@ def simulate(work: tuple[Setting, int, int, int]) -> Counter[str]:
 
 
 def within(observed: int, runs: int, low: float, high: float, short: bool) -> bool:
-    """Compare a share with its mark. The short version allows for chance."""
+    """Compare a share with its mark.
+
+    The short version allows for chance.
+    """
     if not short:
         return low <= observed / runs <= high
     return bool(
@@ -126,7 +135,9 @@ def main() -> int:
     short = parser.parse_args().short
     runs, parts = (200, 4) if short else (2_000, 20)
     failed = False
-    print("| Setting | True difference | Cases | Wrong verdict | Found | Equivalent | Coverage | |")
+    print(
+        "| Setting | True difference | Cases | Wrong verdict | Found | Equivalent | Coverage | |"
+    )
     print("| --- | --- | --- | --- | --- | --- | --- | --- |")
     settings = [*EQUAL[1:3], DIFFERENT[2]] if short else [*EQUAL, *DIFFERENT]
     with ProcessPoolExecutor() as pool:

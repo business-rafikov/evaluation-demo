@@ -1,4 +1,4 @@
-"""Forecasts with classic statistics: trend, season and level, without AI."""
+"""Forecasts from trend, season and level, without AI."""
 
 import warnings
 from typing import Any
@@ -12,7 +12,7 @@ SEASON = 12
 
 
 def forecast(data: dict[str, Any]) -> dict[str, list[float]]:
-    """Return six monthly values in the answer format of the question."""
+    """Return six monthly values in the requested answer format."""
     history = data["history"]
     incoming = _smooth(np.array([row["incoming"] for row in history], dtype=np.float64))
     outgoing = _smooth(np.array([row["outgoing"] for row in history], dtype=np.float64))

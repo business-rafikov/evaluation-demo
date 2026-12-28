@@ -1,4 +1,4 @@
-"""Comparison of the two systems on the primary metric, and the verdict."""
+"""Comparison on the primary metric, and the verdict."""
 
 from dataclasses import dataclass
 from enum import StrEnum
@@ -38,7 +38,10 @@ class Verdict(StrEnum):
 
 @dataclass(frozen=True)
 class Plan:
-    """Decisions made before the run. is_rate: the metric is pass/fail."""
+    """Decisions made before the run.
+
+    is_rate: the metric is pass/fail.
+    """
 
     test: TestName
     is_rate: bool
@@ -79,7 +82,7 @@ class Decision:
 
 
 def choose_test(*, is_rate: bool, repeats: int, one_case_per_company: bool) -> TestName:
-    """Choose the primary test from the design of the run, never from its results."""
+    """Choose the test from the design of a run, not its results."""
     return "mcnemar" if is_rate and repeats == 1 and one_case_per_company else "permutation"
 
 
@@ -100,7 +103,9 @@ def compare(
 
     means = bootstrap_means(scores.b - scores.a, scores.group, rng, resamples)
     p_value = (
-        mcnemar_test(scores) if plan.test == "mcnemar" else permutation_test(scores, rng, resamples)
+        mcnemar_test(scores)
+        if plan.test == "mcnemar"
+        else permutation_test(scores, rng, resamples)
     )
     variance = case_variance(scores)
     return Comparison(
@@ -127,7 +132,9 @@ def compare(
 def decide(comparison: Comparison | None, plan: Plan, excluded: int, unfinished: int) -> Decision:
     """Apply the verdict rules in their fixed order."""
     if unfinished:
-        return Decision(Verdict.INVALID, f"The run is incomplete: {unfinished} cases not finished.")
+        return Decision(
+            Verdict.INVALID, f"The run is incomplete: {unfinished} cases not finished."
+        )
     if excluded > MAX_EXCLUDED_SHARE * plan.planned_cases:
         share = excluded / plan.planned_cases
         return Decision(

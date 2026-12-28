@@ -3,7 +3,8 @@ name = "evaluator"
 version = "0.1.0"
 description = "Compares two AI-based systems on the same test cases"
 requires-python = ">=3.12"
-license = { file = "LICENSE" }
+license = "LicenseRef-Proprietary" # PEP 639
+license-files = ["LICENSE"]
 dependencies = [
     "anthropic>=2.25",
     "fastapi>=0.115",
@@ -30,14 +31,36 @@ build-backend = "hatchling.build"
 packages = ["src/evaluator"]
 
 [tool.ruff]
-line-length = 100
+line-length = 99 # PEP 8: the longest line that a team may agree on
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "BLE", "D103", "PT", "TID"]
+select = [
+    # PEP 8
+    "E", "W", "F", # layout, comparisons, unused code
+    "I", "TID", # imports
+    "N", # names
+    "A", # names that hide built-in functions
+    "BLE", "TRY203", "TRY401", # exceptions
+    "RET", # return statements
+    "SLF", # access to non-public names
+    "D", # PEP 257: docstrings
+    "ANN", # PEP 484, PEP 526: type hints. mypy checks them too
+    "UP", "FA", # PEP 585, PEP 604, PEP 695: modern type syntax
+    # Bugs, security and simpler code
+    "B", "C4", "ERA", "PGH", "PIE", "PT", "RUF", "S", "SIM",
+]
+ignore = ["ANN401"] # Any is needed for JSON data. mypy checks the rest
+
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72 # PEP 8: comments and docstrings
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S", "D103"]
+# PEP 257 asks for docstrings of public names. Tests explain themselves by name.
+"tests/*" = ["S", "D101", "D102", "D103", "D105", "D107", "SLF"]
 
 [tool.mypy]
 strict = true

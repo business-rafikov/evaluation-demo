@@ -37,14 +37,18 @@ async def open_service(
     adapters: Mapping[str, Adapter] | None = None,
     systems: httpx2.AsyncBaseTransport | None = None,
 ) -> AsyncIterator[Service]:
-    """Build the service. adapters and systems: replace providers and systems in tests."""
+    """Build the service.
+
+    adapters and systems: replace providers and systems in tests.
+    """
     limits = MoneyLimits(
         per_call=settings.max_cost_per_call_microusd,
         per_run=settings.max_cost_per_run_microusd,
         per_day=settings.daily_budget_microusd,
         per_month=settings.monthly_budget_microusd,
     )
-    # Tested systems are reached directly. Only the AI provider may need a proxy.
+    # Tested systems are reached directly. Only the AI provider may need
+    # a proxy.
     async with (
         httpx2.AsyncClient(
             trust_env=False, follow_redirects=False, transport=systems
@@ -61,7 +65,9 @@ async def open_service(
                 "openai_compatible": OpenAICompatibleAdapter(provider_http, AI_TIMEOUT_SECONDS),
             },
             budget,
-            CallLimits(settings.max_input_tokens, settings.max_output_tokens, settings.max_retries),
+            CallLimits(
+                settings.max_input_tokens, settings.max_output_tokens, settings.max_retries
+            ),
             enabled=settings.ai_enabled,
             allowed_hosts=settings.allowed_hosts,
         )

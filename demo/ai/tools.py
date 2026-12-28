@@ -1,12 +1,25 @@
-"""Calculations that the AI system can ask for. They use only the input of the case."""
+"""Calculations that the AI system can ask for.
+
+They use only the input of the case.
+"""
 
 from collections.abc import Callable
 from typing import Any
 
 
+class UnknownToolError(Exception):
+    """There is no calculation with this name."""
+
+
 def run_tool(name: str, argument: str, data: dict[str, Any]) -> str:
-    """Return the result as text. A wrong argument gives a hint instead of an error."""
-    return _TOOLS[name](argument.strip(), data)
+    """Return the result as text.
+
+    A wrong argument gives a hint instead of an error.
+    """
+    tool = _TOOLS.get(name)
+    if tool is None:
+        raise UnknownToolError(name)
+    return tool(argument.strip(), data)
 
 
 def _check_balances(argument: str, data: dict[str, Any]) -> str:

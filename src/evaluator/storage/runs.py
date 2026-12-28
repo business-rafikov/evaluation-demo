@@ -1,7 +1,8 @@
 """The runs folder.
 
-`RunReader` works without a lock. `RunWriter` holds an exclusive lock, so only one process
-can write. The operating system releases the lock when the process ends or crashes.
+`RunReader` works without a lock. `RunWriter` holds an exclusive lock,
+so only one process can write. The operating system releases the lock
+when the process ends or crashes.
 """
 
 import fcntl
@@ -38,6 +39,7 @@ class RunReader:
     """Read-only access to the runs folder."""
 
     def __init__(self, root: Path) -> None:
+        """Use this runs folder. It may not exist yet."""
         self._root = root
 
     def list_runs(self) -> list[str]:
@@ -67,7 +69,8 @@ class RunReader:
         try:
             data: dict[str, Any] = json.loads(self.read_report(run_id, "json"))
         except RunNotFoundError:
-            self._run_dir(run_id)  # Raises again if the whole run is missing.
+            # Raises again if the whole run is missing.
+            self._run_dir(run_id)
             return None
         return data
 
@@ -89,14 +92,15 @@ class RunReader:
         return path.read_text(encoding="utf-8") if path.exists() else None
 
     def read_local_key(self) -> str | None:
-        """Return the key that lets the command-line tool on this machine use the service."""
+        """Return the key for the command-line tool on this machine."""
         try:
             return (self._root / LOCAL_KEY_FILE).read_text(encoding="utf-8")
         except OSError:
             return None
 
     def _run_dir(self, run_id: str) -> Path:
-        # The id can come from a user. The pattern keeps it inside the runs folder.
+        # The id can come from a user. The pattern keeps it inside the
+        # runs folder.
         if not _RUN_ID.fullmatch(run_id):
             raise RunNotFoundError("Invalid run id")
         folder = self._root / run_id
@@ -112,9 +116,13 @@ class RunReader:
 
 
 class RunWriter(RunReader):
-    """Read and write access. Holds the writer lock until it is closed."""
+    """Read and write access.
+
+    Holds the writer lock until it is closed.
+    """
 
     def __init__(self, root: Path) -> None:
+        """Take the lock and clean up after a crash."""
         super().__init__(root)
         root.mkdir(parents=True, exist_ok=True)
         self._append_lock = threading.Lock()
@@ -134,6 +142,7 @@ class RunWriter(RunReader):
             raise
 
     def __enter__(self) -> Self:
+        """Return the open storage."""
         return self
 
     def __exit__(
@@ -142,6 +151,7 @@ class RunWriter(RunReader):
         exc: BaseException | None,
         traceback: TracebackType | None,
     ) -> None:
+        """Release the lock."""
         self.close()
 
     def close(self) -> None:
@@ -157,14 +167,20 @@ class RunWriter(RunReader):
         folder = self._root / run_id
         if (folder / CONFIG_FILE).exists():
             raise StorageError(f"Run {run_id} already exists")
-        # A folder without a config is left over from a crash and can be reused.
+        # A folder without a config is left over from a crash and can be
+        # reused.
         folder.mkdir(exist_ok=True)
         _sync_folder(self._root)
-        text = yaml.safe_dump(manifest.model_dump(mode="json"), sort_keys=False, allow_unicode=True)
+        text = yaml.safe_dump(
+            manifest.model_dump(mode="json"), sort_keys=False, allow_unicode=True
+        )
         self._write_atomically(folder / CONFIG_FILE, text)
 
     def resume_run(self, run_id: str, manifest: RunManifest) -> list[CallRecord]:
-        """Return the finished calls, or refuse if the inputs of the run have changed."""
+        """Return the finished calls.
+
+        Raise ResumeError if the inputs of the run have changed.
+        """
         saved = self.read_manifest(run_id)
         changed = [
             name
@@ -184,11 +200,17 @@ class RunWriter(RunReader):
         self._append(self._run_dir(run_id) / SCORES_FILE, *records)
 
     def append_cost(self, record: CostRecord) -> None:
-        """Save a reservation or a real cost. It is on disk when this returns."""
+        """Save a reservation or a real cost.
+
+        It is on disk when this returns.
+        """
         self._append(self._root / COSTS_FILE, record)
 
     def write_report(self, run_id: str, data: dict[str, Any], markdown: str) -> None:
-        """Save both report formats. Readers see the old or the new file, never a part of one."""
+        """Save both report formats.
+
+        Readers see the old or the new file, never a part of one.
+        """
         folder = self._run_dir(run_id)
         text = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
         self._write_atomically(folder / "report.json", text)
@@ -199,7 +221,10 @@ class RunWriter(RunReader):
         self._write_atomically(self._run_dir(run_id) / LABELS_FILE, text)
 
     def create_local_key(self) -> str:
-        """Create a new random key that only this user can read. It is valid until close()."""
+        """Create a new random key that only this user can read.
+
+        It is valid until close().
+        """
         key = secrets.token_urlsafe(32)
         path = self._root / LOCAL_KEY_FILE
         path.unlink(missing_ok=True)
@@ -255,7 +280,9 @@ def _read_lines[T: BaseModel](path: Path, model: type[T]) -> Iterator[T]:
     with path.open("rb") as file:
         for number, line in enumerate(file, start=1):
             if not line.endswith(b"\n"):
-                return  # The last line was not finished, because the process crashed.
+                # The last line was not finished, because the process
+                # crashed.
+                return
             try:
                 yield model.model_validate_json(line)
             except ValidationError as error:
@@ -272,7 +299,8 @@ def _remove_incomplete_line(path: Path) -> None:
 
 
 def _sync_folder(folder: Path) -> None:
-    # Without this, a new or renamed file can disappear after a power failure.
+    # Without this, a new or renamed file can disappear after a power
+    # failure.
     descriptor = os.open(folder, os.O_RDONLY)
     try:
         os.fsync(descriptor)

@@ -1,4 +1,7 @@
-"""Records stored in the run folder. The formats are described in claude/main/storage.md."""
+"""Records stored in the run folder.
+
+The formats are described in claude/main/storage.md.
+"""
 
 from typing import Annotated, Any, Literal
 
@@ -13,7 +16,10 @@ class _Record(BaseModel):
 
 
 class RunManifest(_Record):
-    """Everything needed to reproduce a run. settings: model settings and technical limits."""
+    """Everything needed to reproduce a run.
+
+    settings: model settings and technical limits.
+    """
 
     created_at: AwareDatetime
     seed: _Count
@@ -49,7 +55,8 @@ class CallRecord(_Record):
 class ScoreRecord(_Record):
     """The scores that one criterion gives to one answer.
 
-    metrics is empty if the answer can't be scored. passed is None without a threshold.
+    metrics is empty if the answer can't be scored. passed is None
+    without a threshold.
     """
 
     source: Literal["automatic", "judge"]

@@ -23,7 +23,10 @@ type _Money = Annotated[int, Field(ge=0)]
 
 
 class Settings(BaseModel):
-    """All limits of the service. Money is in micro-dollars: 1,000,000 = 1 USD."""
+    """All limits of the service.
+
+    Money is in micro-dollars: 1,000,000 = 1 USD.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -56,14 +59,19 @@ class Settings(BaseModel):
     monthly_budget_microusd: _Money = 0
 
 
-# Settings of the installation, not of the user. They are not in .env.example.
+# Settings of the installation, not of the user. They are not in
+# .env.example.
 PATH_SETTINGS = {"runs_dir", "dataset_dir", "evaluation_dir", "models_file"}
 # Published in this repository, so it must not protect real money.
 DEMO_INTERNAL_KEY = "demo-internal-key"
 
 
 def load_settings(environ: Mapping[str, str]) -> Settings:
-    """Read the settings. An unknown EVALUATOR_ variable is an error, to catch typing mistakes."""
+    """Read the settings.
+
+    An unknown EVALUATOR_ variable is an error, to catch typing
+    mistakes.
+    """
     values = {
         name.removeprefix(PREFIX).lower(): value
         for name, value in environ.items()

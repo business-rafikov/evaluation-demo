@@ -1,4 +1,7 @@
-"""One interface for all AI calls: size limits, budget, retries and validation."""
+"""One interface for all AI calls.
+
+It applies size limits, the budget, retries and validation.
+"""
 
 import asyncio
 import json
@@ -27,7 +30,8 @@ from evaluator.storage import StorageError, read_yaml
 
 logger = logging.getLogger("evaluator.ai")
 
-# Tokens that a provider can add to the request, for example for the answer schema.
+# Tokens that a provider can add to the request, for example for the
+# answer schema.
 INPUT_OVERHEAD = 1_000
 
 
@@ -50,7 +54,10 @@ def load_models(path: Path) -> dict[str, ModelConfig]:
 
 
 def max_input_tokens(request: AIRequest) -> int:
-    """Upper limit for the input tokens. A token is never shorter than one byte."""
+    """Upper limit for the input tokens.
+
+    A token is never shorter than one byte.
+    """
     return len(request.model_dump_json().encode()) + INPUT_OVERHEAD
 
 
@@ -60,7 +67,10 @@ async def backoff(attempt: int) -> None:
 
 
 class Connector:
-    """Calls models. With enabled=False, every model is replaced by the free fake one."""
+    """Calls models.
+
+    With enabled=False, every model is replaced by the free fake one.
+    """
 
     def __init__(
         self,
@@ -73,6 +83,7 @@ class Connector:
         allowed_hosts: Collection[str],
         wait: Callable[[int], Awaitable[None]] = backoff,
     ) -> None:
+        """Connect the models with their adapters and the budget."""
         self._models = models
         self._adapters = adapters
         self._budget = budget
@@ -88,7 +99,7 @@ class Connector:
         return self._models[name] if self.enabled else FAKE_MODEL
 
     def configured(self, name: str) -> ModelConfig:
-        """Return the model from the config, also when AI calls are off."""
+        """Return the configured model, also when AI calls are off."""
         self.model(name)
         return self._models[name]
 
@@ -105,7 +116,10 @@ class Connector:
         )
 
     async def complete(self, run_id: str, name: str, request: AIRequest) -> AIReply:
-        """Return a valid answer. BudgetExceededError passes through, so that the run pauses."""
+        """Return a valid answer.
+
+        BudgetExceededError passes through, so that the run pauses.
+        """
         model = self.model(name)
         if model.provider != "fake":
             try:

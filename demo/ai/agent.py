@@ -1,4 +1,8 @@
-"""The agent loop: ask the model, run a calculation if it wants one, return the answer."""
+"""The agent loop of the AI system.
+
+It asks the model, runs a calculation if the model wants one, and
+returns the answer.
+"""
 
 import json
 from collections.abc import Awaitable, Callable
@@ -7,7 +11,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from demo.ai.prompts import MONTHS, Scenario, output_schema, system_prompt, user_prompt
-from demo.ai.tools import run_tool
+from demo.ai.tools import UnknownToolError, run_tool
 from demo.contract import Request, Response, Usage, scenario
 
 MAX_STEPS = 4
@@ -55,12 +59,15 @@ async def solve(request: Request, ask: AskModel) -> Response:
                     usage=_usage(replies),
                 )
             call = (str(action["name"]), str(action["argument"]))
-            if call in seen:
-                raise AgentError("Stopped: the model repeated the same tool call")
-            seen.add(call)
-            result = run_tool(*call, request.data)
         except (KeyError, TypeError, ValueError):
             raise AgentError("The model gave an answer in a wrong form") from None
+        if call in seen:
+            raise AgentError("Stopped: the model repeated the same tool call")
+        seen.add(call)
+        try:
+            result = run_tool(*call, request.data)
+        except UnknownToolError:
+            raise AgentError("The model asked for an unknown calculation") from None
         messages += [
             {"role": "assistant", "content": json.dumps(reply.output)},
             {"role": "user", "content": f"Result of {call[0]}:\n{result}"},
@@ -72,7 +79,8 @@ def _answer(kind: Scenario, answer: dict[str, Any], data: dict[str, Any]) -> dic
     if kind == "anomalies":
         return {"anomalies": list(answer["anomalies"])}
     incoming, outgoing = _months(answer["incoming"]), _months(answer["outgoing"])
-    # The balance follows from the other two, so the model doesn't have to calculate it.
+    # The balance follows from the other two, so the model doesn't have
+    # to calculate it.
     balance, last = [], float(data["history"][-1]["closing"])
     for received, paid in zip(incoming, outgoing, strict=True):
         last += received - paid

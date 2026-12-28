@@ -1,4 +1,4 @@
-"""Demo systems, and complete runs through the API with fake AI answers."""
+"""Demo systems, and complete runs with fake AI answers."""
 
 import ast
 import asyncio
@@ -175,7 +175,7 @@ class ByHost(httpx2.AsyncBaseTransport):
 
 @asynccontextmanager
 async def whole_demo(path: Path) -> AsyncIterator[httpx2.AsyncClient]:
-    """The service and both demo systems in one process."""
+    """Start the service and both demo systems in one process."""
     small = CaseStore(path / "dataset", path / "evaluation")
     for scenario in ("anomalies", "forecasts"):
         small.write(f"{scenario}/development", STORE.read(f"{scenario}/development").cases[:12])
@@ -230,7 +230,8 @@ def test_complete_demo_run(tmp_path: Path, scenario: str) -> None:
         async with whole_demo(tmp_path) as http:
             plan = (await http.post("/v1/runs/plan", json=config)).json()
             assert (plan["system_calls"], plan["fake_ai"]) == (72, True)
-            # 36 answers x 4 steps and 24 judge calls, each at most $0.006.
+            # 36 answers x 4 steps and 24 judge calls, each at most
+            # $0.006.
             assert plan["real_ai_max_cost_usd"] == pytest.approx(168 * 0.006)
             started = await http.post("/v1/runs", json=config)
             assert started.status_code == 202
@@ -272,7 +273,8 @@ def test_complete_demo_run(tmp_path: Path, scenario: str) -> None:
 
 
 def _label_rows(text: str) -> list[str]:
-    # Questions contain line ends, so only lines that start with an id are rows.
+    # Questions contain line ends, so only lines that start with an id
+    # are rows.
     return [
         line
         for line in text.splitlines()
@@ -293,7 +295,8 @@ def test_internal_endpoint_and_errors(tmp_path: Path) -> None:
 
     async def go() -> None:
         async with whole_demo(tmp_path) as http:
-            # The key of the API is not valid here, and the other way round.
+            # The key of the API is not valid here, and the other way
+            # round.
             assert (await http.post("/internal/ai", json=message)).status_code == 401
             internal = {"X-Internal-Key": "internal"}
             refused = await http.post("/internal/ai", json=message, headers=internal)

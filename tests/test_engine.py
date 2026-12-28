@@ -52,7 +52,10 @@ def wrong(case_id: str, call: int) -> Reply:
 
 @dataclass
 class World:
-    """Everything around the engine. It survives a restart of the engine."""
+    """Everything around the engine.
+
+    It survives a restart of the engine.
+    """
 
     path: Path
     systems: dict[str, System]
@@ -85,7 +88,7 @@ class World:
         return CaseStore(self.path / "dataset", self.path / "evaluation")
 
     def run[T](self, action: Callable[[Engine, RunWriter], T]) -> T:
-        """Start the engine, do something, wait for the end and stop it."""
+        """Start the engine, act, wait for the end and stop it."""
 
         async def go() -> T:
             with RunWriter(self.path / "runs") as storage:

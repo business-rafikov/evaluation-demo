@@ -1,4 +1,7 @@
-"""Finds anomalies with fixed rules. It can't read notes, which is its known weakness."""
+"""Finds anomalies with fixed rules.
+
+It can't read notes, which is its known weakness.
+"""
 
 import datetime as dt
 from collections import Counter, defaultdict
@@ -48,7 +51,10 @@ def _payment_problems(payments: list[dict[str, Any]]) -> set[tuple[str, str]]:
 
 
 def _missing(payments: list[dict[str, Any]], periods: list[str]) -> set[str]:
-    """Return the missing month of a payment that is made exactly once in every other month."""
+    """Return the missing month of a regular payment.
+
+    Regular means exactly once in every other month.
+    """
     months = Counter(payment["date"][:7] for payment in payments)
     if len(months) != len(periods) - 1 or max(months.values()) > 1:
         return set()

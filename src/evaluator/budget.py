@@ -1,4 +1,7 @@
-"""Protection against overspending. Every AI call reserves its maximum cost first."""
+"""Protection against overspending.
+
+Every AI call reserves its maximum cost first.
+"""
 
 import threading
 import uuid
@@ -49,11 +52,15 @@ def utc_now() -> datetime:
 
 
 class Budget:
-    """Counts reserved and real costs of all runs. Days and months are in UTC."""
+    """Counts reserved and real costs of all runs.
+
+    Days and months are in UTC.
+    """
 
     def __init__(
         self, log: CostLog, limits: MoneyLimits, clock: Callable[[], datetime] = utc_now
     ) -> None:
+        """Read the earlier costs of all runs."""
         self._log = log
         self._limits = limits
         self._clock = clock
@@ -68,12 +75,18 @@ class Budget:
         self._run_limits[run_id] = min(limit, self._limits.per_run)
 
     def spent(self, run_id: str) -> int:
-        """Return the cost of a run. A reservation without a real cost counts as spent."""
+        """Return the cost of a run.
+
+        A reservation without a real cost counts as spent.
+        """
         with self._lock:
             return sum(entry.amount for entry in self._entries.values() if entry.run_id == run_id)
 
     def reserve(self, run_id: str, amount: int) -> str:
-        """Reserve the maximum cost of one call on disk, or raise BudgetExceededError."""
+        """Reserve the maximum cost of one call on disk.
+
+        Raise BudgetExceededError if it could exceed a limit.
+        """
         with self._lock:
             now = self._clock()
             entries = self._entries.values()

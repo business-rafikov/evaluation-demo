@@ -68,7 +68,8 @@ def test_retries_are_all_counted(storage: RunWriter) -> None:
     adapter = ScriptedAdapter(BUSY, LOST, ok())
     reply = asyncio.run(connector(storage, adapter).complete("r1", "m", request()))
     assert reply.spent.attempts == 3
-    # The rejected call was free. The lost one may have been charged, so it counts in full.
+    # The rejected call was free. The lost one may have been charged, so
+    # it counts in full.
     assert MAX_OUTPUT_COST < spent(storage) == reply.spent.cost_microusd < 2 * MAX_OUTPUT_COST
 
 
@@ -151,7 +152,7 @@ def test_parallel_threads_never_exceed_the_limit(storage: RunWriter) -> None:
 
 
 def highest_total(storage: RunWriter) -> int:
-    """Follow the cost file from the start and return the highest total."""
+    """Follow the cost file and return the highest total."""
     amounts: dict[str, int] = {}
     highest = 0
     for record in storage.read_costs():

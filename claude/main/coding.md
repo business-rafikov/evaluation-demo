@@ -2,11 +2,33 @@
 
 Read this file before writing code. New coding rules go only here.
 
+## Python standards
+Follow the official standards, the [PEPs](https://peps.python.org/). `ruff` and
+`mypy --strict` check most of them, with the settings in `pyproject.toml`.
+
+| Standard | Rule here |
+| --- | --- |
+| [PEP 8](https://peps.python.org/pep-0008/): style | Code lines up to 99 characters, which PEP 8 lets a team choose. Comments and docstrings up to 72 |
+| [PEP 20](https://peps.python.org/pep-0020/): principles | Simple and explicit code |
+| [PEP 257](https://peps.python.org/pep-0257/): docstrings | Every public module, class, function and method has one. First a summary on one line, then an empty line and the details |
+| [PEP 484](https://peps.python.org/pep-0484/), [526](https://peps.python.org/pep-0526/): type hints | On all functions. `Any` only for JSON data and libraries without types |
+| [PEP 585](https://peps.python.org/pep-0585/), [604](https://peps.python.org/pep-0604/), [695](https://peps.python.org/pep-0695/): modern types | `list[int]`, `int \| None`, `type Name = ...` |
+| [PEP 561](https://peps.python.org/pep-0561/): typed package | Keep the file `py.typed` |
+| [PEP 517](https://peps.python.org/pep-0517/), [621](https://peps.python.org/pep-0621/), [639](https://peps.python.org/pep-0639/), [735](https://peps.python.org/pep-0735/): packaging | All project data is in `pyproject.toml` |
+
+These points of PEP 8 are not checked by the tools, so check them yourself:
+- Keep `try` blocks short, so that they don't hide other errors.
+- Comments are full sentences and are still true after a change.
+
+Exceptions:
+- Tests need type hints, but no docstrings for single tests. Their names explain them.
+- `# noqa` and `# type: ignore` only for one named rule, with the reason if it is not
+  obvious.
+
 ## Style
-- Python 3.12. `ruff` for formatting and linting, `mypy --strict` for types.
 - Small functions with one job. Simple code over clever code.
 - Names use the terms from `CLAUDE.md`: system, case, repeat, primary metric, MID.
-- Comments explain why, not what. Every public function has a short docstring.
+- Comments explain why, not what.
 
 ## Structure
 - Pydantic models at every border: config, API, HTTP contract, files, AI output.

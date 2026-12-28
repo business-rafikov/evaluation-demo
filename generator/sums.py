@@ -1,4 +1,7 @@
-"""Trivial case set for the fake systems. It checks the service, not an AI system."""
+"""Trivial case set for the fake systems.
+
+It checks the service, not an AI system.
+"""
 
 from evaluator.storage import Case, CaseInput, CaseKey
 from generator.common import Split, company_name, rng_for

@@ -16,13 +16,17 @@ class KeyGuard:
     def __init__(
         self, keys: Sequence[SecretStr], requests_per_minute: int, clock: Callable[[], float]
     ) -> None:
+        """Keep only hashes of the keys."""
         self._digests = [_digest(key.get_secret_value()) for key in keys]
         self._requests: list[deque[float]] = [deque() for _ in keys]
         self._limit = requests_per_minute
         self._clock = clock
 
     def find(self, key: str) -> int | None:
-        """Return the position of a valid key. Compares in constant time."""
+        """Return the position of a valid key.
+
+        Compares in constant time.
+        """
         digest = _digest(key)
         found = None
         for position, known in enumerate(self._digests):
@@ -31,7 +35,10 @@ class KeyGuard:
         return found
 
     def allow(self, position: int) -> bool:
-        """Count one request. Return False if the key is over its limit."""
+        """Count one request.
+
+        Return False if the key is over its limit.
+        """
         now = self._clock()
         requests = self._requests[position]
         while requests and now - requests[0] >= WINDOW_SECONDS:

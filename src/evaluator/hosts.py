@@ -9,7 +9,7 @@ class HostError(ValueError):
 
 
 def check_url(url: str, allowed_hosts: Collection[str]) -> None:
-    """Raise HostError unless the address is plain HTTP(S) to an allowed host."""
+    """Raise HostError if the address or its host is not allowed."""
     try:
         parts = urlsplit(url)
         host = parts.hostname

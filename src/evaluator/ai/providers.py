@@ -20,8 +20,9 @@ _FINISH: dict[str | None, Finish] = {
 
 
 def _status_error(status: int, detail: str) -> ProviderError:
-    # 4xx and "overloaded" (529) were rejected before any work was done. After other
-    # server errors, the request may have been processed and charged.
+    # 4xx and "overloaded" (529) were rejected before any work was done.
+    # After other server errors, the request may have been processed and
+    # charged.
     return ProviderError(
         f"The AI provider answered with status {status}{detail}",
         retryable=status in (408, 409, 429) or status >= 500,
@@ -40,17 +41,22 @@ class AnthropicAdapter:
     """Claude API through the official client."""
 
     def __init__(self, http: httpx2.AsyncClient, timeout: float) -> None:
+        """Use a shared HTTP client and a timeout in seconds."""
         self._http = http
         self._timeout = timeout
 
     async def complete(
         self, name: str, model: ModelConfig, request: AIRequest, max_output_tokens: int
     ) -> RawReply:
-        """Send one request. Temperature is never sent: current models reject custom values."""
+        """Send one request.
+
+        Temperature is never sent: current models reject custom values.
+        """
         client = anthropic.AsyncAnthropic(
             api_key=_api_key(model),
             base_url=model.base_url,
-            max_retries=0,  # Every attempt must be reserved in the budget first.
+            # Every attempt must be reserved in the budget first.
+            max_retries=0,
             timeout=self._timeout,
             http_client=self._http,
         )
@@ -80,7 +86,8 @@ class AnthropicAdapter:
                 retryable=True,
                 charged=True,
             ) from None
-        # The answer can start with thinking blocks. The JSON is in the last text block.
+        # The answer can start with thinking blocks. The JSON is in the
+        # last text block.
         texts = [block.text for block in message.content if block.type == "text"]
         usage = message.usage
         cached = (usage.cache_creation_input_tokens or 0) + (usage.cache_read_input_tokens or 0)
@@ -116,6 +123,7 @@ class OpenAICompatibleAdapter:
     """Any provider with the /chat/completions interface."""
 
     def __init__(self, http: httpx2.AsyncClient, timeout: float) -> None:
+        """Use a shared HTTP client and a timeout in seconds."""
         self._http = http
         self._timeout = timeout
 

@@ -57,7 +57,8 @@ def _number(criterion: NumberMatch, value: Any, expected: float) -> Score:
         raise AnswerError(f"The field {criterion.field!r} is not a number")
     error = abs(value - expected)
     limit = criterion.tolerance * (abs(expected) if criterion.relative else 1)
-    # A small addition, so that rounding inside the computer doesn't decide.
+    # A small addition, so that rounding inside the computer doesn't
+    # decide.
     return Score({"absolute_error": float(error)}, error <= limit + 1e-9 * max(1, abs(expected)))
 
 
@@ -125,7 +126,10 @@ def _months(value: Any, name: str) -> np.ndarray[tuple[int], np.dtype[np.float64
 def _coverage(
     intervals: Any, actual: dict[str, np.ndarray[tuple[int], np.dtype[np.float64]]]
 ) -> dict[str, float]:
-    """Share of real values inside the intervals. Intervals are optional."""
+    """Share of real values inside the intervals.
+
+    Intervals are optional.
+    """
     if intervals is None:
         return {}
     if not isinstance(intervals, dict):

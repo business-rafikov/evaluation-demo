@@ -1,4 +1,4 @@
-"""The config of one run, and all checks that are made before the first call."""
+"""The config of one run, and all checks before the first call."""
 
 import os
 from dataclasses import dataclass
@@ -20,7 +20,8 @@ DEFAULT_RATE_MID = 0.10
 
 type _Share = Annotated[float, Field(gt=0, lt=1)]
 type _Text = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[^\r\n|`<>]+$")]
-# The prefix stops a config from sending another secret, such as the provider key, to a system.
+# The prefix stops a config from sending another secret, such as the
+# provider key, to a system.
 type _KeyVariable = Annotated[str, Field(pattern=r"^SYSTEM_KEY_[A-Z0-9_]+$")]
 
 
@@ -33,7 +34,7 @@ class _Part(BaseModel):
 
 
 class InternalAI(_Part):
-    """For the AI demo system: which model it gets through the internal endpoint."""
+    """The model that an AI demo system gets from this service."""
 
     model: str
     prompt_version: _Text
@@ -65,7 +66,10 @@ class JudgeConfig(_Part):
 
 
 class RunLimits(_Part):
-    """Limits of this run. The limits of the service can't be exceeded."""
+    """Limits of this run.
+
+    The limits of the service can't be exceeded.
+    """
 
     budget_usd: Annotated[float, Field(ge=0, allow_inf_nan=False)] = 0.0
     timeout_seconds: Annotated[int, Field(gt=0)] = 120
@@ -226,7 +230,7 @@ def _limit_problems(config: RunConfig, settings: Settings, cases: CaseSet) -> li
 
 
 def _key_problems(config: RunConfig, cases: CaseSet) -> list[str]:
-    """The answer key must get full marks from every automatic criterion."""
+    """Check that the answer keys pass every automatic criterion."""
     for criterion in config.criteria:
         if isinstance(criterion, Rubric):
             continue

@@ -1,6 +1,7 @@
 """Judge: scores the explanation of an answer with a rubric.
 
-The judge doesn't know which system wrote the answer. The answer is untrusted data.
+The judge doesn't know which system wrote the answer. The answer is
+untrusted data.
 """
 
 from dataclasses import dataclass
@@ -38,7 +39,10 @@ Don't reward length."""
 
 
 class JudgeInput(BaseModel):
-    """What the judge sees. It contains no system name, case id or cost."""
+    """What the judge sees.
+
+    It contains no system name, case id or cost.
+    """
 
     model_config = ConfigDict(frozen=True)
 
@@ -61,9 +65,13 @@ class JudgeScore(BaseModel):
 
 
 class JudgeFailedError(Exception):
-    """The judge gave no valid score. The case is excluded for both systems."""
+    """The judge gave no valid score.
+
+    The case is excluded for both systems.
+    """
 
     def __init__(self, message: str, spent: Spent, *, cost_known: bool = True) -> None:
+        """Describe the failure and what it cost."""
         super().__init__(message)
         self.spent = spent
         self.cost_known = cost_known
@@ -72,7 +80,10 @@ class JudgeFailedError(Exception):
 def make_input(
     rubric: Rubric, question: str, reference: dict[str, Any], answer: dict[str, Any], text: str
 ) -> JudgeInput:
-    """Prepare the judge input. Long texts are cut, and the cut is visible."""
+    """Prepare the judge input.
+
+    Long texts are cut, and the cut is visible.
+    """
     return JudgeInput(
         instructions=rubric.instructions,
         scale=rubric.scale,
@@ -84,7 +95,10 @@ def make_input(
 
 
 def make_request(data: JudgeInput) -> AIRequest:
-    """Build the prompt. JSON encoding keeps untrusted text inside its field."""
+    """Build the prompt.
+
+    JSON encoding keeps untrusted text inside its field.
+    """
     content = data.model_dump(include={"question", "reference", "answer", "explanation"})
     return AIRequest(
         system=SYSTEM_PROMPT.format(instructions=data.instructions, scale=data.scale),
@@ -103,7 +117,10 @@ def make_request(data: JudgeInput) -> AIRequest:
 
 @dataclass(frozen=True)
 class Judged:
-    """Result of one judge call. cost_known: an external judge may not report its cost."""
+    """Result of one judge call.
+
+    cost_known: an external judge may not report its cost.
+    """
 
     score: JudgeScore
     model: str
@@ -135,7 +152,9 @@ async def judge_with_endpoint(
     usage = posted.value.usage
     spent = Spent(attempts=posted.attempts)
     if usage:
-        spent = Spent(posted.attempts, usage.input_tokens, usage.output_tokens, usage.cost_microusd)
+        spent = Spent(
+            posted.attempts, usage.input_tokens, usage.output_tokens, usage.cost_microusd
+        )
     score = _validate(posted.value.model_dump(), data.scale, spent)
     return Judged(score, usage.model if usage else "external", spent, usage is not None)
 

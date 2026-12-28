@@ -1,4 +1,7 @@
-"""HTTP service of the AI system. It has no provider key and no way to the internet."""
+"""HTTP service of the AI system.
+
+It has no provider key and no way to the internet.
+"""
 
 import os
 from collections.abc import AsyncIterator, Mapping
@@ -19,9 +22,13 @@ TIMEOUT_SECONDS = 330.0
 
 
 class GatewayError(Exception):
-    """The evaluation service gave no AI answer. The status is passed on."""
+    """The evaluation service gave no AI answer.
+
+    The status is passed on.
+    """
 
     def __init__(self, status: int) -> None:
+        """Keep the status for the answer to the evaluation service."""
         super().__init__(f"The evaluation service gave no AI answer: status {status}")
         self.status = status
 

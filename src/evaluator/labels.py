@@ -40,12 +40,16 @@ def create(
     calls: dict[CallKey, CallRecord],
     answers: int,
 ) -> str:
-    """Return a CSV file with randomly chosen answers. A person fills in the score."""
+    """Return a CSV file with randomly chosen answers.
+
+    A person fills in the score.
+    """
     keys = sorted(_judged(config, calls))
     if len(keys) < answers:
         raise LabelError(f"The run has only {len(keys)} judged answers")
     # Both systems and all criteria are mixed at random.
-    chosen = random.Random(f"{run_id}|labels").sample(keys, answers)  # noqa: S311
+    rng = random.Random(f"{run_id}|labels")  # noqa: S311 - not for security
+    chosen = rng.sample(keys, answers)
     by_id = {case.case_id: case for case in cases}
     text = io.StringIO()
     writer = csv.writer(text, lineterminator="\n")

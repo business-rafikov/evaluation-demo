@@ -1,7 +1,8 @@
-"""AI answers for a demo system, only while the service waits for its answer to a case.
+"""AI answers for a demo system, only while its answer is awaited.
 
-Every attempt to call a system gets a random call id in a header. The system sends the id back
-with its AI requests, so that each request belongs to exactly one open call.
+Every attempt to call a system gets a random call id in a header. The
+system sends the id back with its AI requests, so that each request
+belongs to exactly one open call.
 """
 
 import secrets
@@ -36,41 +37,48 @@ class GatewayRequest(BaseModel):
 
 @dataclass
 class OpenCall:
-    """One case that a system is working on. problem: this service failed, not the system."""
+    """One case that a system is working on.
+
+    problem: this service failed, not the system.
+    """
 
     run_id: str
     model: str
     prompt_version: str
     log: Callable[[int, StepResult], None]
     problem: Exception | None = None
-    _steps: int = field(default=0, init=False)
-    _call_id: str = field(default="", init=False)
+    steps: int = field(default=0, init=False)
+    call_id: str = field(default="", init=False)
 
 
 class Gateway:
     """Connects the internal AI endpoint with the running calls."""
 
     def __init__(self, connector: Connector, max_steps: int) -> None:
+        """Start without open calls."""
         self._connector = connector
         self._max_steps = max_steps
         self._open: dict[str, OpenCall] = {}
 
     @contextmanager
     def open(self, call: OpenCall) -> Iterator[Callable[[], dict[str, str]]]:
-        """Allow AI calls until the block ends. The result is called before every attempt."""
+        """Allow AI calls until the block ends.
+
+        The result is called before every attempt.
+        """
 
         def new_attempt() -> dict[str, str]:
             if isinstance(call.problem, BudgetExceededError):
                 raise call.problem  # Trying again can't help.
-            self._open.pop(call._call_id, None)
-            call._call_id, call._steps, call.problem = secrets.token_urlsafe(16), 0, None
-            self._open[call._call_id] = call
-            return {CALL_HEADER: call._call_id}
+            self._open.pop(call.call_id, None)
+            call.call_id, call.steps, call.problem = secrets.token_urlsafe(16), 0, None
+            self._open[call.call_id] = call
+            return {CALL_HEADER: call.call_id}
 
         try:
             yield new_attempt
         finally:
-            self._open.pop(call._call_id, None)
+            self._open.pop(call.call_id, None)
 
     async def complete(self, message: GatewayRequest) -> AIReply:
         """Answer one AI request of a demo system."""
@@ -84,10 +92,10 @@ class Gateway:
             )
             call.problem = error
             raise error
-        if call._steps >= self._max_steps:
+        if call.steps >= self._max_steps:
             raise NotAllowedError(f"The limit of {self._max_steps} AI steps per case is reached")
-        step = call._steps
-        call._steps += 1
+        step = call.steps
+        call.steps += 1
         try:
             reply = await self._connector.complete(call.run_id, call.model, message.request)
         except (AIAnswerError, AIServiceError) as error:

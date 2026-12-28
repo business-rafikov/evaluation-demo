@@ -34,7 +34,8 @@ INTERNAL_AI_PATH = "/internal/ai"
 INTERNAL_KEY_HEADER = "X-Internal-Key"
 MAX_LOG_LINES = 1_000
 
-# The first matching type decides. The message of these errors is safe to show.
+# The first matching type decides. The message of these errors is safe
+# to show.
 ERROR_STATUS: tuple[tuple[type[Exception], int], ...] = (
     (RunNotFoundError, 404),
     (ResumeError, 409),
@@ -78,7 +79,8 @@ def create_app(
     app = FastAPI(
         title="Evaluator", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan
     )
-    # The command-line tool on this machine uses its own key, which exists only in the runs folder.
+    # The command-line tool on this machine uses its own key, which
+    # exists only in the runs folder.
     keys = (*settings.api_keys, SecretStr(storage.create_local_key()))
     guard = KeyGuard(keys, settings.requests_per_minute, clock)
 
@@ -115,7 +117,8 @@ def create_app(
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, error: RequestValidationError) -> Response:
-        # The rejected values are left out: one of them can be a secret in the wrong place.
+        # The rejected values are left out: one of them can be a secret
+        # in the wrong place.
         problems = "; ".join(
             f"{'.'.join(str(part) for part in item['loc'][1:]) or 'config'}: {item['msg']}"
             for item in error.errors()

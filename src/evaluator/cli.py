@@ -1,4 +1,7 @@
-"""Command-line tool. Commands that write go through the running service."""
+"""Command-line tool.
+
+Commands that write go through the running service.
+"""
 
 import argparse
 import json

@@ -1,3 +1,5 @@
+"""License check."""
+
 import pytest
 
 from scripts.check_licenses import LicenseError, find_problems, is_allowed, read_record

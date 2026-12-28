@@ -1,3 +1,5 @@
+"""Storage rules: crashes, resume, locks and parallel writes."""
+
 import json
 import os
 import signal
@@ -186,7 +188,9 @@ def test_resume_returns_finished_calls(writer: RunWriter) -> None:
     "changes",
     [{"config": {"repeats": 5, "mid": 0.1}}, {"case_set_hash": "other"}, {"models": {}}],
 )
-def test_resume_is_refused_if_inputs_changed(writer: RunWriter, changes: dict[str, object]) -> None:
+def test_resume_is_refused_if_inputs_changed(
+    writer: RunWriter, changes: dict[str, object]
+) -> None:
     with pytest.raises(ResumeError, match=next(iter(changes))):
         writer.resume_run("r1", manifest(**changes))
 

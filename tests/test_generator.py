@@ -1,4 +1,7 @@
-"""The generated data follows its own rules. The checks don't use the generator's internals."""
+"""The generated data follows its own rules.
+
+The checks don't use the generator's internals.
+"""
 
 import datetime as dt
 import json
@@ -64,7 +67,8 @@ def test_balances_add_up_except_for_planted_errors(name: str) -> None:
         previous, wrong = None, set()
         for row in case.input.data["balances"]:
             cents = {
-                key: round(row[key] * 100) for key in ("opening", "incoming", "outgoing", "closing")
+                key: round(row[key] * 100)
+                for key in ("opening", "incoming", "outgoing", "closing")
             }
             assert cents["incoming"] == totals[row["period"], "in"]
             assert cents["outgoing"] == totals[row["period"], "out"]

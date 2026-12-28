@@ -42,7 +42,7 @@ def month_name(year: int, month: int) -> str:
 
 
 def days_in_month(year: int, month: int) -> int:
-    """Number of days."""
+    """Return the number of days in a month."""
     following = dt.date(*add_months(year, month, 1), 1)
     return (following - dt.date(year, month, 1)).days
 

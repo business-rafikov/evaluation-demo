@@ -25,12 +25,18 @@ class ExactMatch(_Criterion):
     field: str
 
     def metrics(self) -> dict[str, bool]:
-        """Return metric names. True means that a higher value is better."""
+        """Return metric names.
+
+        True means that a higher value is better.
+        """
         return {}
 
 
 class NumberMatch(_Criterion):
-    """The number must be within a tolerance. relative: the tolerance is a share of the key."""
+    """The number must be within a tolerance.
+
+    relative: the tolerance is a share of the key.
+    """
 
     type: Literal["number"]
     field: str
@@ -38,12 +44,18 @@ class NumberMatch(_Criterion):
     relative: bool = False
 
     def metrics(self) -> dict[str, bool]:
-        """Return metric names. True means that a higher value is better."""
+        """Return metric names.
+
+        True means that a higher value is better.
+        """
         return {"absolute_error": False}
 
 
 class SetMatch(_Criterion):
-    """Compare lists of items by some of their keys. An empty key needs an empty answer."""
+    """Compare lists of items by some of their keys.
+
+    An empty key needs an empty answer.
+    """
 
     type: Literal["set"]
     field: str
@@ -51,12 +63,18 @@ class SetMatch(_Criterion):
     min_f1: Annotated[float, Field(gt=0, le=1)]
 
     def metrics(self) -> dict[str, bool]:
-        """Return metric names. True means that a higher value is better."""
+        """Return metric names.
+
+        True means that a higher value is better.
+        """
         return {"precision": True, "recall": True, "f1": True}
 
 
 class Forecast(_Criterion):
-    """Compare monthly forecasts at 1, 3 and 6 months. All errors must be under the limits."""
+    """Compare monthly forecasts at 1, 3 and 6 months.
+
+    All errors must be under the limits.
+    """
 
     type: Literal["forecast"]
     max_wape: dict[Literal["1", "3", "6"], _Threshold]
@@ -70,7 +88,10 @@ class Forecast(_Criterion):
         return self
 
     def metrics(self) -> dict[str, bool]:
-        """Return metric names. True means that a higher value is better."""
+        """Return metric names.
+
+        True means that a higher value is better.
+        """
         names = {
             f"{series}_wape_{h}": False for series in ("incoming", "outgoing") for h in (1, 3, 6)
         }
@@ -94,7 +115,10 @@ class Rubric(_Criterion):
         return self
 
     def metrics(self) -> dict[str, bool]:
-        """Return metric names. True means that a higher value is better."""
+        """Return metric names.
+
+        True means that a higher value is better.
+        """
         return {"score": True}
 
 
@@ -103,7 +127,10 @@ type Criterion = Annotated[Automatic | Rubric, Field(discriminator="type")]
 
 
 def is_number(value: object) -> bool:
-    """Accept numbers of a sensible size. True and False are not numbers."""
+    """Accept numbers of a sensible size.
+
+    True and False are not numbers.
+    """
     if isinstance(value, bool) or not isinstance(value, int | float):
         return False
     return -MAX_NUMBER <= value <= MAX_NUMBER  # False for NaN too.

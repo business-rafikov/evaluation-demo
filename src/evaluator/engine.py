@@ -53,7 +53,9 @@ class EngineError(Exception):
 
 @dataclass(frozen=True)
 class CallPlan:
-    """Result of a dry run. Costs are for real AI, also while fake_ai is true.
+    """Result of a dry run.
+
+    Costs are for real AI, also while fake_ai is true.
 
     They cover only the calls that this service pays for.
     """
@@ -107,6 +109,7 @@ class Engine:
         clock: Callable[[], datetime] = utc_now,
         resamples: int = RESAMPLES,
     ) -> None:
+        """Connect the parts of the service. Nothing runs yet."""
         self._settings = settings
         self._storage = storage
         self._case_store = case_store
@@ -175,7 +178,8 @@ class Engine:
         state = progress(config, cases.cases, latest)
         allowed = MAX_EXCLUDED_SHARE * len(cases.cases)
         report = self._storage.read_report_data(run_id)
-        # Without a finished report, resuming at least writes the report.
+        # Without a finished report, resuming at least writes the
+        # report.
         complete = report is not None and report["status"] == "finished"
         if complete and not state.unfinished and len(state.excluded) <= allowed:
             raise EngineError(f"Run {run_id} is finished. Start a new run instead")
@@ -217,7 +221,10 @@ class Engine:
         }
 
     def create_labels(self, run_id: str, answers: int) -> str:
-        """Create the file for human labels. An existing file is never replaced."""
+        """Create the file for human labels.
+
+        An existing file is never replaced.
+        """
         self._refuse_if_active(run_id)
         existing = self._storage.read_labels(run_id)
         if existing is not None:
@@ -229,7 +236,10 @@ class Engine:
         return text
 
     async def import_labels(self, run_id: str, text: str) -> int:
-        """Save the filled file and write the report again. Return the number of labels."""
+        """Save the filled file and write the report again.
+
+        Return the number of labels.
+        """
         self._refuse_if_active(run_id)
         config, _ = self._read_inputs(run_id)
         calls = latest_calls(self._storage.read_calls(run_id))
@@ -246,7 +256,7 @@ class Engine:
             await asyncio.shield(self._task)
 
     async def close(self) -> None:
-        """Pause the running evaluation, for example when the service stops."""
+        """Stop the running evaluation when the service stops."""
         if self._active and self._task:
             self._active.stop("The service was stopped.")
             self._task.cancel()
@@ -293,7 +303,8 @@ class Engine:
             except BudgetExceededError as error:
                 run.stop(f"{error} Raise the limit or wait, then resume the run.")
             except Exception as error:
-                # For example a full disk. The type is enough: the text could hold case data.
+                # For example a full disk. The type is enough: the text
+                # could hold case data.
                 logger.exception("Internal error in run %s", run.run_id)
                 run.stop(f"Internal error: {type(error).__name__}. See the log of the service.")
 
@@ -362,7 +373,8 @@ class Engine:
             "response": response.model_dump(include={"answer", "explanation"}),
         }
         if opened and opened.problem:
-            # The answer was made without the AI answer that this service failed to give.
+            # The answer was made without the AI answer that this
+            # service failed to give.
             update |= {"status": "failed", "fault": "service", "error": str(opened.problem)}
         if response.usage:
             update |= {
@@ -491,7 +503,8 @@ class Engine:
         self._storage.append_scores(
             run_id, [score for key, score in scores.items() if key not in saved]
         )
-        # In a thread, so that the API still answers during the calculation.
+        # In a thread, so that the API still answers during the
+        # calculation.
         result = await asyncio.to_thread(
             analyse, config, cases.cases, calls, labels, self._resamples
         )
@@ -574,7 +587,10 @@ class Engine:
 
 
 def _order(config: RunConfig, cases: Sequence[Case]) -> list[_Task]:
-    """Cases and repeats in random order. A and B of the same case are next to each other."""
+    """Cases and repeats in random order.
+
+    A and B of the same case are next to each other.
+    """
     rng = random.Random(config.seed)  # noqa: S311 - not for security
     pairs = [(case, repeat) for case in cases for repeat in range(config.repeats)]
     rng.shuffle(pairs)

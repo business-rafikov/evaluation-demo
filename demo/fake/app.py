@@ -1,7 +1,7 @@
-"""Fake system: adds numbers and is wrong on purpose in a known share of cases.
+"""Fake system that is wrong on purpose in a known share of cases.
 
-It has no access to answer keys. It can be right because the task is trivial:
-data = {"numbers": [1, 2, 3]}, correct answer = {"sum": 6}.
+It has no access to answer keys. It can be right because the task is
+trivial: data = {"numbers": [1, 2, 3]}, correct answer = {"sum": 6}.
 """
 
 import hashlib
@@ -23,7 +23,8 @@ class FakeConfig(BaseModel):
 
     accuracy: expected share of correct answers.
     seed: two systems with the same seed find the same cases difficult.
-    repeat_noise: share of calls decided again by chance. 0 = every repeat gives the same answer.
+    repeat_noise: share of calls decided again by chance. 0 = every
+    repeat gives the same answer.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -51,11 +52,15 @@ class FakeSystem:
     """Decides for every call if the answer is correct."""
 
     def __init__(self, config: FakeConfig) -> None:
+        """Start with no calls."""
         self._config = config
         self._calls: Counter[str] = Counter()
 
     def is_correct(self, case_id: str) -> bool:
-        """Decide the next call of this case. Repeatable from the seed and the call order."""
+        """Decide the next call of this case.
+
+        Repeatable from the seed and the call order.
+        """
         call = self._calls[case_id]
         self._calls[case_id] += 1
         difficulty = self._random(case_id, "case")
@@ -76,7 +81,8 @@ class FakeSystem:
 
     def _random(self, case_id: str, purpose: str) -> float:
         key = f"{self._config.seed}|{purpose}|{case_id}".encode()
-        return random.Random(hashlib.sha256(key).digest()).random()  # noqa: S311 - not for security
+        seed = hashlib.sha256(key).digest()
+        return random.Random(seed).random()  # noqa: S311 - not security
 
 
 def config_from_environment(environ: Mapping[str, str]) -> FakeConfig:

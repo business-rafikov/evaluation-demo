@@ -1,4 +1,7 @@
-"""From finished calls to scores, comparison and verdict. No file or network access."""
+"""From finished calls to scores, comparison and verdict.
+
+No file or network access.
+"""
 
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
@@ -33,12 +36,18 @@ def call_key(call: CallRecord) -> CallKey:
 
 
 def latest_calls(calls: Iterable[CallRecord]) -> dict[CallKey, CallRecord]:
-    """Return one record per system and judge call. A later record replaces an earlier one."""
+    """Return one record per system and judge call.
+
+    A later record replaces an earlier one.
+    """
     return {call_key(call): call for call in calls if call.kind != "ai"}
 
 
 def is_done(call: CallRecord | None) -> bool:
-    """Tell if a call has a final result. Failures of this service are tried again on resume."""
+    """Tell if a call has a final result.
+
+    Failures of this service are tried again on resume.
+    """
     return call is not None and call.fault != "service"
 
 
@@ -53,7 +62,7 @@ class Progress:
 def progress(
     config: RunConfig, cases: Sequence[Case], calls: dict[CallKey, CallRecord]
 ) -> Progress:
-    """Sort out cases that this service failed on, and cases that are not finished."""
+    """Find the excluded and the unfinished cases."""
     excluded: dict[str, str] = {}
     unfinished = set()
     for case in cases:
@@ -130,7 +139,10 @@ def score_calls(
 
 @dataclass(frozen=True)
 class MetricResult:
-    """Comparison of one metric. p_holm is None for the primary metric."""
+    """Comparison of one metric.
+
+    p_holm is None for the primary metric.
+    """
 
     metric: Metric
     comparison: Comparison
@@ -139,7 +151,10 @@ class MetricResult:
 
 @dataclass(frozen=True)
 class SetResult:
-    """Precision, recall and F1 over all answers together, and false alarms on clean cases."""
+    """Results of a set criterion over all answers together.
+
+    Includes the false alarms on clean cases.
+    """
 
     criterion: str
     system: SystemName
@@ -163,7 +178,10 @@ class AgreementResult:
 
 @dataclass(frozen=True)
 class SystemUse:
-    """Cost and speed of one system. cost_microusd is None if any cost is unknown."""
+    """Cost and speed of one system.
+
+    cost_microusd is None if any cost is unknown.
+    """
 
     calls: int
     failed: int
@@ -219,7 +237,10 @@ def analyse(
     labels: dict[ScoreKey, int],
     resamples: int = RESAMPLES,
 ) -> Analysis:
-    """Compare both systems. The same calls always give the same result."""
+    """Compare both systems.
+
+    The same calls always give the same result.
+    """
     calls = latest_calls(all_calls)
     state = progress(config, cases, calls)
     scores = score_calls(config, cases, calls)
@@ -229,7 +250,8 @@ def analyse(
         if case.case_id not in state.excluded and case.case_id not in state.unfinished
     ]
     plan = make_plan(config, cases)
-    # Every metric has its own random numbers, so that adding one doesn't change the others.
+    # Every metric has its own random numbers, so that adding one
+    # doesn't change the others.
     metrics = config.metrics()
     children = np.random.SeedSequence(config.seed).spawn(len(metrics))
     seeds = {metric.name: child for metric, child in zip(metrics, children, strict=True)}
@@ -291,7 +313,10 @@ def analyse(
 
 
 def _is_clean(metric: Metric, case: Case) -> bool:
-    """Precision, recall and F1 are not defined for a case without correct items."""
+    """Tell if the metric is not defined because nothing is correct.
+
+    This applies to precision, recall and F1.
+    """
     criterion = metric.criterion
     return (
         isinstance(criterion, SetMatch)
@@ -313,7 +338,9 @@ def _paired(
         values = []
         for repeat in range(metric.repeats):
             score = scores[metric.criterion.name, system, case_id, repeat]
-            value = float(bool(score.passed)) if metric.is_rate else score.metrics.get(metric.field)
+            value = (
+                float(bool(score.passed)) if metric.is_rate else score.metrics.get(metric.field)
+            )
             if value is None:
                 value = failed_value
             if value is None:

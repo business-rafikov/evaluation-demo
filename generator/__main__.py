@@ -1,4 +1,4 @@
-"""Write all case sets: python -m generator"""
+"""Write dataset/ and evaluation/ with: python -m generator."""
 
 from pathlib import Path
 

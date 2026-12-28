@@ -1,4 +1,8 @@
-"""The HTTP contract, as an external team would write it from contract/openapi.yaml."""
+"""The HTTP contract on the side of a tested system.
+
+It is written as an external team would do it from
+contract/openapi.yaml.
+"""
 
 from typing import Any, Literal
 

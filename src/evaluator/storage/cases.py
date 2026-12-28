@@ -1,4 +1,7 @@
-"""Case sets: input data in dataset/, questions and answer keys in evaluation/."""
+"""Case sets.
+
+Input data is in dataset/, questions and answer keys are in evaluation/.
+"""
 
 import hashlib
 import re
@@ -11,7 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from evaluator.storage.errors import StorageError
 
-# Example: anomalies/development. The pattern keeps the path inside the two folders.
+# Example: anomalies/development. The pattern keeps the path inside the
+# two folders.
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*")
 
 
@@ -28,7 +32,10 @@ class CaseInput(_Line):
 
 
 class CaseKey(_Line):
-    """Question and secret answer key. The company groups dependent cases."""
+    """Question and secret answer key.
+
+    The company groups dependent cases.
+    """
 
     company: str
     question: str
@@ -62,11 +69,12 @@ class CaseStore:
     """Reads case sets, and writes them for the generator."""
 
     def __init__(self, dataset: Path, evaluation: Path) -> None:
+        """Use one folder for inputs and one for answer keys."""
         self._dataset = dataset
         self._evaluation = evaluation
 
     def read(self, name: str) -> CaseSet:
-        """Read a case set and check that inputs and keys belong together."""
+        """Read a case set and check that inputs and keys match."""
         input_path, key_path = self._paths(name)
         inputs = _read(input_path, CaseInput)
         keys = _read(key_path, CaseKey)
@@ -107,6 +115,7 @@ def _read[T: BaseModel](path: Path, model: type[T]) -> list[T]:
         try:
             result.append(model.model_validate_json(line))
         except ValidationError:
-            # Without details: the message could contain a part of the answer key.
+            # Without details: the message could contain a part of the
+            # answer key.
             raise StorageError(f"{path}, line {number} is damaged") from None
     return result

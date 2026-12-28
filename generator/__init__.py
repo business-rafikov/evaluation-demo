@@ -1,1 +1,1 @@
-"""Creates the case sets: fictional companies, repeatable from a fixed seed."""
+"""Creates the case sets of fictional companies from a fixed seed."""

@@ -70,7 +70,10 @@ def connector(
     money: MoneyLimits | None = None,
     model: ModelConfig = MODEL,
 ) -> Connector:
-    """Build a connector whose test model has a price, so that the budget is really used."""
+    """Build a connector whose test model has a price.
+
+    So the budget is really used.
+    """
     return Connector(
         {"m": model},
         {model.provider: adapter},

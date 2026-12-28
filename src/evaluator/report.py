@@ -1,4 +1,7 @@
-"""Reports in JSON and Markdown. The Markdown text is made only from the JSON data."""
+"""Reports in JSON and Markdown.
+
+The Markdown text is made only from the JSON data.
+"""
 
 import re
 from collections.abc import Iterable, Sequence
@@ -435,7 +438,8 @@ def _table(head: Sequence[str], rows: Iterable[Sequence[str]]) -> str:
 
 
 def _text(value: str) -> str:
-    # Error texts can come from outside, so they must not change the page.
+    # Error texts can come from outside, so they must not change the
+    # page.
     clean = " ".join(str(value).split())[:300]
     # "< 0.001" stays readable, but HTML tags don't work.
     return re.sub(r"<(?=\S)", "&lt;", clean.replace("|", "\\|"))

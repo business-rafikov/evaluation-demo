@@ -16,6 +16,7 @@ class CallFailedError(Exception):
     """No valid response after all allowed attempts."""
 
     def __init__(self, message: str, attempts: int, duration_ms: int) -> None:
+        """Describe the last attempt."""
         super().__init__(message)
         self.attempts = attempts
         self.duration_ms = duration_ms
@@ -56,6 +57,7 @@ class JsonClient:
         max_retries: int,
         wait: Callable[[int], Awaitable[None]] = backoff,
     ) -> None:
+        """Use a shared HTTP client and the limits of the service."""
         self._http = http
         self._allowed_hosts = allowed_hosts
         self._max_response_bytes = max_response_bytes
@@ -70,7 +72,10 @@ class JsonClient:
         timeout_seconds: float,
         headers_for_attempt: Callable[[], dict[str, str]] = dict,
     ) -> Posted[T]:
-        """Send the body until there is a valid response, or raise CallFailedError."""
+        """Send the body until there is a valid response.
+
+        Raise CallFailedError after all allowed attempts.
+        """
         check_url(endpoint.url, self._allowed_hosts)
         attempt = 0
         while True:

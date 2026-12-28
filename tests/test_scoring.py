@@ -1,3 +1,5 @@
+"""Automatic scores, criteria and case sets."""
+
 import math
 from pathlib import Path
 from typing import Any
@@ -61,7 +63,8 @@ def test_set_metrics() -> None:
 
 
 def test_set_threshold_and_extra_fields() -> None:
-    # Two of two found with one false alarm: F1 = 4/5, exactly the threshold.
+    # Two of two found with one false alarm: F1 = 4/5, exactly the
+    # threshold.
     items = [*ITEMS, {"id": "T3", "type": "x", "comment": "?"}]
     assert score(SET, {"items": items}, {"items": ITEMS}).passed
     assert score(SET, {"items": [*ITEMS, *ITEMS]}, {"items": ITEMS}).metrics["f1"] == 1

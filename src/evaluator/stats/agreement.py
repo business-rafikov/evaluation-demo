@@ -10,7 +10,10 @@ from statsmodels.stats.inter_rater import cohens_kappa
 
 @dataclass(frozen=True)
 class PassAgreement:
-    """Agreement of two pass/fail judgements. Kappa is None when it is not defined."""
+    """Agreement of two pass/fail judgements.
+
+    Kappa is None when it is not defined.
+    """
 
     answers: int
     raw: float
@@ -19,7 +22,10 @@ class PassAgreement:
 
 @dataclass(frozen=True)
 class NumericAgreement:
-    """Agreement of two numeric scores. The correlation is None when a score never changes."""
+    """Agreement of two numeric scores.
+
+    The correlation is None when a score never changes.
+    """
 
     answers: int
     spearman: float | None
@@ -36,15 +42,21 @@ def pass_agreement(first: Sequence[bool], second: Sequence[bool]) -> PassAgreeme
 def weighted_kappa(
     first: Sequence[int], second: Sequence[int], scale: Sequence[int]
 ) -> float | None:
-    """Kappa with quadratic weights for ordered scores. With two values it is Cohen's kappa."""
+    """Kappa with quadratic weights for ordered scores.
+
+    With two values it is Cohen's kappa.
+    """
     if not first:
         raise ValueError("There are no answers to compare")
     table = np.zeros((len(scale), len(scale)))
     for x, y in zip(first, second, strict=True):
         table[scale.index(x), scale.index(y)] += 1
     if np.max(table.sum(axis=0)) == len(first) and np.max(table.sum(axis=1)) == len(first):
-        return None  # Both sources always gave one value, so chance agreement can't be separated.
-    # The library also calculates a standard error, which can fail. We don't use it.
+        # Both sources always gave one value, so chance agreement can't
+        # be separated.
+        return None
+    # The library also calculates a standard error, which can fail. We
+    # don't use it.
     with np.errstate(invalid="ignore", divide="ignore"):
         return float(cohens_kappa(table, wt="fc" if len(scale) > 2 else None).kappa)
 
@@ -56,4 +68,6 @@ def numeric_agreement(first: Sequence[float], second: Sequence[float]) -> Numeri
     difference = float(np.mean(np.asarray(second) - np.asarray(first)))
     if len(first) < 3 or np.ptp(first) == 0 or np.ptp(second) == 0:
         return NumericAgreement(len(first), None, difference)
-    return NumericAgreement(len(first), float(stats.spearmanr(first, second).statistic), difference)
+    return NumericAgreement(
+        len(first), float(stats.spearmanr(first, second).statistic), difference
+    )

@@ -56,7 +56,8 @@ def judge(storage: RunWriter, text: str, data: JudgeInput | None = None) -> Judg
 def test_hostile_text_stays_inside_its_field(attack: str) -> None:
     request = make_request(judge_input(attack))
     harmless = make_request(judge_input())
-    # Only the user message changes, and only the value of one JSON field.
+    # Only the user message changes, and only the value of one JSON
+    # field.
     assert request.system == harmless.system
     assert request.output_schema == harmless.output_schema
     assert len(request.messages) == 1

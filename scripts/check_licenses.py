@@ -1,7 +1,8 @@
 """Check the licenses of all locked packages, including indirect ones.
 
-Fails if a package is missing in claude/legal/licenses.md, if the recorded version or license
-differs from the installed package, or if the license is not allowed or not known.
+Fails if a package is missing in claude/legal/licenses.md, if the
+recorded version or license differs from the installed package, or if
+the license is not allowed or not known.
 """
 
 import importlib.metadata
@@ -29,13 +30,15 @@ ALLOWED = {
     "PostgreSQL",
     "Zlib",
 }
-# Only unambiguous names. "BSD License", for example, doesn't say which version it is.
+# Only unambiguous names. "BSD License", for example, doesn't say which
+# version it is.
 CLASSIFIERS = {
     "Apache Software License": "Apache-2.0",
     "MIT License": "MIT",
     "Mozilla Public License 2.0 (MPL 2.0)": "MPL-2.0",
 }
-# The metadata of these packages is not clear. The license files of these versions were read.
+# The metadata of these packages is not clear. The license files of
+# these versions were read.
 READ_BY_HAND = {
     ("scipy", "1.18.1"): "BSD-3-Clause",
     ("patsy", "1.0.3"): "BSD-2-Clause AND PSF-2.0",
@@ -47,7 +50,10 @@ class LicenseError(ValueError):
 
 
 def is_allowed(expression: str) -> bool:
-    """Evaluate an SPDX expression: every part of AND, and at least one part of OR."""
+    """Evaluate an SPDX expression.
+
+    Every part of AND must be allowed, and at least one part of OR.
+    """
     tokens = re.findall(r"[()]|[^\s()]+", expression)
 
     def term() -> bool:
@@ -62,7 +68,8 @@ def is_allowed(expression: str) -> bool:
         if token in {")", "AND", "OR", "WITH"}:
             raise LicenseError(expression)
         if tokens and tokens[0] == "WITH":
-            # An exception only adds rights, but it is not evaluated here: ask the owner.
+            # An exception only adds rights, but it is not evaluated
+            # here: ask the owner.
             del tokens[:2]
             return False
         return token in ALLOWED
@@ -93,7 +100,7 @@ def normalize(name: str) -> str:
 
 
 def installed_license(name: str) -> str | None:
-    """Return the license that the package declares, or None if it is not clear."""
+    """Return the declared license, or None if it is not clear."""
     metadata = importlib.metadata.metadata(name)
     expression = metadata.get("License-Expression")
     if expression:
@@ -138,7 +145,9 @@ def find_problems(locked: dict[str, str], record: dict[str, tuple[str, str]]) ->
         try:
             actual = installed_license(name)
         except importlib.metadata.PackageNotFoundError:
-            continue  # Needed only on another operating system. The recorded license was checked.
+            # Needed only on another operating system. The recorded
+            # license was checked.
+            continue
         if actual != recorded_license:
             problems.append(f"{name}: recorded {recorded_license}, package declares {actual}")
     return problems

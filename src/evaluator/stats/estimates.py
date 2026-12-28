@@ -31,9 +31,12 @@ class Interval:
 
 @dataclass(frozen=True)
 class PairedScores:
-    """Scores of both systems for the same cases. Repeats are already averaged.
+    """Scores of both systems for the same cases.
 
-    group: the company of each case. Cases of one company are resampled together.
+    Repeats are already averaged.
+
+    group: the company of each case. Cases of one company are resampled
+    together.
     """
 
     a: Floats
@@ -41,6 +44,7 @@ class PairedScores:
     group: Sequence[str]
 
     def __post_init__(self) -> None:
+        """Check that every case has both scores."""
         if not len(self.a) == len(self.b) == len(self.group):
             raise ValueError("Both systems need a score for every case")
         if len(self.a) == 0:
@@ -64,7 +68,7 @@ def wilson_interval(passed: float, cases: int, level: float = 0.95) -> Interval:
 
 
 def group_totals(values: Floats, group: Sequence[str]) -> tuple[Floats, Floats]:
-    """Return the sum of the values and the number of cases of each group."""
+    """Return the sum of the values and the cases of each group."""
     _, index = np.unique(np.asarray(group), return_inverse=True)
     return (
         np.bincount(index, weights=values).astype(np.float64),
@@ -124,7 +128,10 @@ def mean_interval(
 
 
 def mcnemar_test(scores: PairedScores) -> float:
-    """Exact McNemar test for pass/fail with one repeat and one case per company."""
+    """Exact McNemar test for pass/fail.
+
+    It needs one repeat and one case per company.
+    """
     if not np.isin(np.concatenate([scores.a, scores.b]), [0.0, 1.0]).all():
         raise ValueError("The McNemar test needs one pass/fail result per case")
     if len(set(scores.group)) != scores.cases:
@@ -151,7 +158,8 @@ def permutation_test(
         return np.sum(b - a, axis=axis) / cases
 
     if different.sum() == 1:
-        return 1.0  # Swapping one group gives only two equally likely results.
+        # Swapping one group gives only two equally likely results.
+        return 1.0
     # Groups without a difference never change the statistic.
     result = stats.permutation_test(
         (total_a[different], total_b[different]),
@@ -173,7 +181,10 @@ def holm(p_values: Sequence[float]) -> list[float]:
 
 
 def case_variance(scores: PairedScores) -> float:
-    """Variance of the case differences, including the effect of several cases per company."""
+    """Return the variance of the case differences.
+
+    It includes the effect of several cases per company.
+    """
     difference = scores.b - scores.a
     total, count = group_totals(difference, scores.group)
     groups = len(total)
@@ -187,7 +198,7 @@ def case_variance(scores: PairedScores) -> float:
 def cases_to_detect(
     variance: float, difference: float, significance_level: float, power: float
 ) -> int:
-    """Number of cases that shows a real difference of this size with the given power."""
+    """Return the number of cases that shows such a difference."""
     factor = (stats.norm.ppf(1 - significance_level / 2) + stats.norm.ppf(power)) ** 2
     return math.ceil(float(factor) * variance / difference**2)
 
@@ -195,12 +206,17 @@ def cases_to_detect(
 def cases_needed(
     variance: float, mid: float, significance_level: float, power: float, minimum: int
 ) -> int:
-    """Number of cases that can show a difference of one MID, or that the systems are equivalent.
+    """Return the number of cases needed for a decision.
 
-    It uses the MID and the observed variation, never the observed difference.
+    It can show a difference of one MID, or that the systems are
+    equivalent.
+
+    It uses the MID and the observed variation, never the observed
+    difference.
     """
     better = stats.norm.ppf(1 - significance_level / 2) + stats.norm.ppf(power)
-    # Two one-sided tests at 5% belong to the 90% interval of the EQUIVALENT rule.
+    # Two one-sided tests at 5% belong to the 90% interval of the
+    # EQUIVALENT rule.
     equivalent = stats.norm.ppf(0.95) + stats.norm.ppf((1 + power) / 2)
     factor = max(better, equivalent) ** 2
     return max(minimum, math.ceil(factor * variance / mid**2))

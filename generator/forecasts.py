@@ -1,4 +1,7 @@
-"""Scenario 2: monthly cash flow with trend, seasonality, noise and sudden changes."""
+"""Scenario 2: monthly cash flow to forecast.
+
+It has a trend, seasonality, noise and sudden changes.
+"""
 
 import numpy as np
 
@@ -19,8 +22,8 @@ The forecast is checked after 1, 3 and 6 months. For every month:
 closing balance = previous closing balance + incoming - outgoing.
 Notes explain special events in the history.
 Answer format: {{"incoming": [6 numbers], "outgoing": [6 numbers], "balance": [6 numbers]}}
-Optional: "intervals": {{"incoming": {{"low": [6 numbers], "high": [6 numbers]}}, "outgoing": ..., \
-"balance": ...}} with 80% prediction intervals."""
+Optional: "intervals": {{"incoming": {{"low": [6 numbers], "high": [6 numbers]}}, \
+"outgoing": ..., "balance": ...}} with 80% prediction intervals."""
 
 
 def generate(split: Split) -> list[Case]:
@@ -49,7 +52,8 @@ def _case(split: Split, number: int) -> Case:
         _shift(rng, incoming, outgoing, month)
         tags.append("shift_in_history")
     if rng.random() < FUTURE_SHIFT_SHARE:
-        # Nobody can know this in advance. It makes some cases impossible, as in real life.
+        # Nobody can know this in advance. It makes some cases
+        # impossible, as in real life.
         _shift(rng, incoming, outgoing, HISTORY + int(rng.integers(0, HORIZON - 1)))
         tags.append("shift_in_future")
 
@@ -92,7 +96,8 @@ def _case(split: Split, number: int) -> Case:
         "incoming": [money(value) for value in cents_in[HISTORY:]],
         "outgoing": [money(value) for value in cents_out[HISTORY:]],
         "balance": [money(value) for value in balances[HISTORY:]],
-        # Average of the last 12 known months. The balance error is divided by it.
+        # Average of the last 12 known months. The balance error is
+        # divided by it.
         "average_outgoing": money(round(sum(cents_out[HISTORY - 12 : HISTORY]) / 12)),
     }
     question = QUESTION.format(horizon=HORIZON, first=names[HISTORY], last=names[-1])

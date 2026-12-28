@@ -1,4 +1,4 @@
-"""The contract for tested systems, and the fake system that follows it."""
+"""The contract for tested systems, and the fake system."""
 
 from pathlib import Path
 
@@ -81,7 +81,9 @@ def test_fake_accuracy_is_as_configured(accuracy: float, noise: float) -> None:
 
 def test_repeats_agree_without_noise_and_differ_with_it() -> None:
     assert all(len(set(row)) == 1 for row in results(repeats=3, accuracy=0.5))
-    changed = share([len(set(row)) > 1 for row in results(repeats=3, accuracy=0.5, repeat_noise=1)])
+    changed = share(
+        [len(set(row)) > 1 for row in results(repeats=3, accuracy=0.5, repeat_noise=1)]
+    )
     assert changed == pytest.approx(0.75, abs=0.032)
 
 

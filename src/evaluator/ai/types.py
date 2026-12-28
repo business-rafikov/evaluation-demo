@@ -26,7 +26,10 @@ class ModelConfig(BaseModel):
     effort: Effort | None = None
 
     def cost_microusd(self, input_tokens: int, output_tokens: int) -> int:
-        """Cost, rounded up. USD per million tokens equals micro-dollars per token."""
+        """Cost, rounded up.
+
+        USD per million tokens equals micro-dollars per token.
+        """
         return math.ceil(input_tokens * self.input_price + output_tokens * self.output_price)
 
 
@@ -45,7 +48,10 @@ class Message(BaseModel):
 
 
 class AIRequest(BaseModel):
-    """A question to a model. The answer is always JSON that follows the schema."""
+    """A question to a model.
+
+    The answer is always JSON that follows the schema.
+    """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -86,10 +92,12 @@ class AIReply:
 class ProviderError(Exception):
     """The provider did not answer.
 
-    charged: False only if the provider certainly didn't process the request.
+    charged: False only if the provider certainly didn't process the
+    request.
     """
 
     def __init__(self, message: str, *, retryable: bool, charged: bool) -> None:
+        """Describe one failed attempt."""
         super().__init__(message)
         self.retryable = retryable
         self.charged = charged
@@ -99,16 +107,20 @@ class AIError(Exception):
     """An AI call failed after all allowed attempts."""
 
     def __init__(self, message: str, spent: Spent = Spent()) -> None:
+        """Describe the failure and what it cost."""
         super().__init__(message)
         self.spent = spent
 
 
 class AIServiceError(AIError):
-    """The provider or this service failed. The model is not to blame."""
+    """The provider or this service failed.
+
+    The model is not to blame.
+    """
 
 
 class AIAnswerError(AIError):
-    """The model refused, or its answer or the request was not usable."""
+    """The model refused, or its answer or the request was unusable."""
 
 
 class Adapter(Protocol):

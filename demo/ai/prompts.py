@@ -1,4 +1,7 @@
-"""Prompts and answer schemas. Change PROMPT_VERSION together with any change in this file."""
+"""Prompts and answer schemas.
+
+Change PROMPT_VERSION together with any change in this file.
+"""
 
 import datetime as dt
 from typing import Any, Literal
@@ -100,7 +103,10 @@ def _table(title: str, columns: list[str], rows: list[dict[str, Any]]) -> str:
 
 
 def output_schema(scenario: Scenario, *, tools_left: bool) -> dict[str, Any]:
-    """Return the schema of the next message. The last step allows only the final answer."""
+    """Return the schema of the next message.
+
+    The last step allows only the final answer.
+    """
     if scenario == "anomalies":
         answer: dict[str, Any] = _object(
             anomalies={
@@ -111,7 +117,8 @@ def output_schema(scenario: Scenario, *, tools_left: bool) -> dict[str, Any]:
             }
         )
     else:
-        # Named months, because a schema can't demand a list of exactly six numbers.
+        # Named months, because a schema can't demand a list of exactly
+        # six numbers.
         months = _object(**{f"month_{n}": {"type": "number"} for n in range(1, MONTHS + 1)})
         answer = _object(incoming=months, outgoing=months)
     final = _object(

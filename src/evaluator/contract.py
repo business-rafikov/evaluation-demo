@@ -10,7 +10,11 @@ type _Tokens = Annotated[int, Field(ge=0, strict=True)]
 
 
 class SystemRequest(BaseModel):
-    """One case. It must never contain the answer key, criteria or the other system's answer."""
+    """One case.
+
+    It must never contain the answer key, criteria or the other system's
+    answer.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
@@ -34,7 +38,10 @@ class Usage(BaseModel):
 
 
 class SystemResponse(BaseModel):
-    """The answer of a tested system. Unknown extra fields are ignored."""
+    """The answer of a tested system.
+
+    Unknown extra fields are ignored.
+    """
 
     answer: dict[str, Any]
     explanation: str
@@ -57,6 +64,8 @@ def openapi_document() -> dict[str, Any]:
     for model in (SystemRequest, SystemResponse):
         schema = model.model_json_schema(ref_template="#/components/schemas/{model}")
         schemas.update(schema.pop("$defs", {}))
+        # Docstrings have line breaks that mean nothing in the document.
+        schema["description"] = " ".join(schema["description"].split())
         schemas[model.__name__] = schema
 
     def body(name: str) -> dict[str, Any]:

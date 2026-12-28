@@ -1,7 +1,8 @@
-"""Scenario 1: payments of one company for six months, with planted anomalies.
+"""Scenario 1: six months of payments with planted anomalies.
 
-The type definitions in QUESTION are the rules that the planted anomalies follow. Unusual but
-legitimate payments are explained by a note or by a different invoice number.
+The type definitions in QUESTION are the rules that the planted
+anomalies follow. Unusual but legitimate payments are explained by a
+note or by a different invoice number.
 """
 
 import datetime as dt
@@ -78,7 +79,8 @@ class _Company:
     months: list[tuple[int, int]]
     payments: list[_Payment] = field(default_factory=list)
     notes: list[tuple[dt.date, str]] = field(default_factory=list)
-    periods: list[tuple[str, str]] = field(default_factory=list)  # (period, anomaly type)
+    # (period, anomaly type)
+    periods: list[tuple[str, str]] = field(default_factory=list)
     monthly: list[str] = field(default_factory=list)
     suppliers: list[str] = field(default_factory=list)
 
@@ -118,7 +120,8 @@ def _case(split: Split, number: int) -> Case:
         size = int(rng.integers(1, 3))
         legitimate = [str(name) for name in rng.choice(LEGITIMATE, size=size, replace=False)]
 
-    # Every counterparty is changed at most once, so that effects can't mix.
+    # Every counterparty is changed at most once, so that effects can't
+    # mix.
     suppliers = [str(name) for name in rng.permutation(company.suppliers)]
     monthly = [str(name) for name in rng.permutation(company.monthly)]
     for name in (*legitimate, *planted):
@@ -179,7 +182,9 @@ def _add_irregular(
         month = company.months[int(rng.integers(0, MONTHS))]
         date = company.working_day(month, int(rng.integers(1, 29)))
         cents = round(base * float(np.clip(rng.normal(1, spread), 0.4, 1.6)))
-        company.payments.append(_Payment(date, direction, party, account, cents, company.invoice()))
+        company.payments.append(
+            _Payment(date, direction, party, account, cents, company.invoice())
+        )
 
 
 def _change_monthly(company: _Company, name: str, party: str) -> None:
@@ -203,7 +208,8 @@ def _change_supplier(company: _Company, name: str, party: str) -> None:
     payment = payments[int(rng.integers(2, len(payments)))]
     match name:
         case "duplicate_payment" | "second_invoice":
-            # Not the last days: the second payment must stay inside the last month.
+            # Not the last days: the second payment must stay inside the
+            # last month.
             payment = payments[int(rng.integers(0, len(payments) - 1))]
             later = payment.date + dt.timedelta(days=int(rng.integers(1, 7)))
             last = dt.date(*company.months[-1], days_in_month(*company.months[-1]))
@@ -253,8 +259,9 @@ def _change_supplier(company: _Company, name: str, party: str) -> None:
 def _finish(
     company: _Company, split: Split, number: int, planted: list[str], legitimate: list[str]
 ) -> Case:
-    # Ids follow the final order, so they don't show what was added later. In case of equal dates,
-    # a duplicate comes after its original.
+    # Ids follow the final order, so they don't show what was added
+    # later. In case of equal dates, a duplicate comes after its
+    # original.
     company.payments.sort(key=lambda p: (p.date, p.party, p.anomaly is not None, p.reference))
     ids = {id(payment): f"T{index:03d}" for index, payment in enumerate(company.payments, start=1)}
     totals: dict[str, dict[str, int]] = defaultdict(lambda: {"in": 0, "out": 0})
@@ -304,7 +311,9 @@ def _finish(
             }
             for payment in company.payments
         ],
-        "notes": [{"date": date.isoformat(), "text": text} for date, text in sorted(company.notes)],
+        "notes": [
+            {"date": date.isoformat(), "text": text} for date, text in sorted(company.notes)
+        ],
     }
     tags = [*planted, *legitimate] if planted else ["clean", *legitimate]
     key = CaseKey(
