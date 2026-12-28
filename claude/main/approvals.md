@@ -36,3 +36,4 @@ The owner approved:
 | 16 | HTTP library | `httpx2`, the successor of `httpx`, for the whole service. |
 | 17 | Review | The owner reviews stages 3-7 together, at the end of stage 7. |
 | 18 | Documentation folders | No `features` folder. Its documents are in `claude/main`. |
+| 19 | Documentation lists in `CLAUDE.md` | Changes of the documentation structure (files and folders in `claude/`) are updated there without asking. Any other change of `CLAUDE.md` still needs approval. |

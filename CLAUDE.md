@@ -382,7 +382,7 @@ spending.
   dev, legal, main.
 - claude/main contains: approvals.md, rejections.md, architecture.md, coding.md,
   diagram.md, workflow.md, storage.md, statistics.md, security.md, ai.md,
-  costs.md, demo.md, progress.md, api.md, run-config.md.
+  costs.md, demo.md, progress.md, api.md, run-config.md, diagram-list.md.
 - storage.md describes every file format. Update it with each format change.
 - progress.md records the current stage, finished work, open problems and the
   next step. Read it at the start of each session and update it at the end.
