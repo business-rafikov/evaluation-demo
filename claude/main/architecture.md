@@ -1,6 +1,6 @@
 # Architecture
 
-Picture: [diagram.md](diagram.md).
+Pictures: [diagram-list.md](diagram-list.md).
 
 ## Containers
 
@@ -60,6 +60,7 @@ common Python convention.
 | `report` | JSON and Markdown reports |
 | `api`, `cli` | Thin layers over the modules above |
 | `access` | API keys and request limit |
+| `py.typed` | Empty on purpose. It tells type checkers such as `mypy` that the package has type hints ([PEP 561](https://peps.python.org/pep-0561/)) |
 
 A retry of a tested system starts its AI steps again. When this service or the judge
 fails on more than 5% of cases, the run pauses instead of wasting money. A resume then

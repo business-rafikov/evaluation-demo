@@ -13,10 +13,11 @@ Follow the official standards, the [PEPs](https://peps.python.org/). `ruff` and
 | [PEP 257](https://peps.python.org/pep-0257/): docstrings | Every public module, class, function and method has one. First a summary on one line, then an empty line and the details |
 | [PEP 484](https://peps.python.org/pep-0484/), [526](https://peps.python.org/pep-0526/): type hints | On all functions. `Any` only for JSON data and libraries without types |
 | [PEP 585](https://peps.python.org/pep-0585/), [604](https://peps.python.org/pep-0604/), [695](https://peps.python.org/pep-0695/): modern types | `list[int]`, `int \| None`, `type Name = ...` |
-| [PEP 561](https://peps.python.org/pep-0561/): typed package | Keep the file `py.typed` |
+| [PEP 561](https://peps.python.org/pep-0561/): typed package | Keep the file `py.typed`. It is empty on purpose: its presence tells type checkers to use our type hints |
 | [PEP 517](https://peps.python.org/pep-0517/), [621](https://peps.python.org/pep-0621/), [639](https://peps.python.org/pep-0639/), [735](https://peps.python.org/pep-0735/): packaging | All project data is in `pyproject.toml` |
 
-These points of PEP 8 are not checked by the tools, so check them yourself:
+These points are not checked by the tools, so check them yourself:
+- The header of each file says in plain words what the file does and what it is needed for.
 - Keep `try` blocks short, so that they don't hide other errors.
 - Comments are full sentences and are still true after a change.
 

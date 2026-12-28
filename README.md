@@ -45,7 +45,7 @@ flowchart LR
 
 In the demo, system A is a baseline without AI and system B is a small
 [AI agent](claude/main/ai.md#ai-agent). Tested systems run in separate containers and never see the answer keys. Details:
-[architecture](claude/main/architecture.md), [diagram](claude/main/diagram.md),
+[architecture](claude/main/architecture.md), [diagrams](claude/main/diagram-list.md),
 [security](claude/main/security.md), [protection against overspending](claude/main/costs.md).
 
 ## Example config
