@@ -94,8 +94,19 @@ Methods, simulations and when not to use them: [statistics](claude/main/statisti
 
 ## Results
 
-The evaluation of a real AI system has not been done yet. On development cases, the
-baseline without AI passes 68% of the anomaly cases and 52% of the forecast cases.
+**There is no result about real AI yet.** The comparisons so far only test the service:
+
+| Comparison | What it checks | What it says about real AI |
+| --- | --- | --- |
+| Fake system (70% correct) and fake system (80% correct) | The statistics, because the true difference is known. See the [example report](claude/data/example-report.md) | Nothing |
+| Baseline and AI system with fake AI answers | The whole process, from questions to report. The fake answers have a valid form, but no meaning | Nothing |
+
+The baseline uses no AI. It calculates its answers with fixed rules and classic statistics,
+and never sees the correct ones. On development cases, it passes 68% of the anomaly cases
+and 52% of the forecast cases. These numbers are real.
+
+**Next step:** compare the baseline with the AI system using a real model, on 450 final cases
+per scenario. This will show whether AI is worth its cost.
 
 ## Known limitations
 

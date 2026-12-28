@@ -1,3 +1,7 @@
+> **Note, not part of the report:** this example compares two fake systems that are wrong on
+> purpose in a known share of cases. It shows what a report looks like and says nothing
+> about real AI. More: [results](../../README.md#results).
+
 # Fake systems with known accuracy
 
 **A:** Fake 70%, **B:** Fake 80%. Run `20261228-195725-e150`, case set `sums/demo`, finished.
