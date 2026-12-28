@@ -1,4 +1,7 @@
-"""Judge and HTTP client. Tested answers are hostile here."""
+"""Tests the judge and the HTTP requests to other systems.
+
+The answers are hostile here: they try to change their own score.
+"""
 
 import asyncio
 import json
@@ -202,6 +205,32 @@ def test_only_listed_hosts(url: str) -> None:
 
 def test_listed_host_is_allowed_in_any_case() -> None:
     check_url("https://SYSTEM:8443/path", ("system",))
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "example.com",
+        "system.example.com",
+        "8.8.8.8",
+        "[2606:4700::1111]",
+        "134744072",
+        "0x8080808",
+    ],
+)
+def test_internet_hosts_need_https(host: str) -> None:
+    allowed = (host.strip("[]"),)
+    check_url(f"https://{host}/answer", allowed)
+    with pytest.raises(HostError, match="https://"):
+        check_url(f"http://{host}/answer", allowed)
+
+
+@pytest.mark.parametrize(
+    "host",
+    ["baseline", "localhost", "127.0.0.1", "[::1]", "192.168.1.5", "host.docker.internal"],
+)
+def test_local_hosts_can_use_http(host: str) -> None:
+    check_url(f"http://{host}:8000/answer", (host.strip("[]"),))
 
 
 def test_external_judge() -> None:
