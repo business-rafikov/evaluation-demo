@@ -1,6 +1,33 @@
-# REST API
+# REST API of the evaluation service
 
-Send the key in `X-API-Key`. Errors look like `{"error": "..."}`.
+With this API, other programs can control the evaluation service over HTTP: start a
+comparison of two systems, follow it and get the report. For work by hand, the
+[command-line tool](../main/demo.md) does the same and is easier.
+
+The project has two other APIs, which are not described here:
+
+| API | Who calls whom | Description |
+| --- | --- | --- |
+| **This API** | Your program calls the evaluation service | This page |
+| API of a tested system | The evaluation service calls system A and system B | [`contract/openapi.yaml`](../../contract/openapi.yaml) |
+| API of the AI provider | The evaluation service calls the AI model, such as Claude | [ai.md](../main/ai.md) |
+
+## Access
+
+- Address: `http://127.0.0.1:8000`, reachable only from the same computer.
+- Set your own key in `EVALUATOR_API_KEYS` in `.env`, run
+  `docker compose up --detach --wait` to apply it, and send the key in the `X-API-Key`
+  header. Without a key in `.env`, only the health check and the
+  command-line tool work.
+- Errors look like `{"error": "..."}`.
+
+Example: list all runs.
+
+```bash
+curl -H "X-API-Key: YOUR_KEY" http://127.0.0.1:8000/v1/runs
+```
+
+## Requests
 
 | Request | Result |
 | --- | --- |

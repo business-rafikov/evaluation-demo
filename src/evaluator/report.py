@@ -195,16 +195,37 @@ def _verdict(data: dict[str, Any]) -> Iterable[str]:
     yield f"## Verdict: {result}"
     yield f"**Rule:** {verdict['rule']}"
     yield from verdict["notes"]
-    needed, compared = verdict["cases_needed"], data["cases"]["compared"]
-    if needed and needed > compared:
+    yield from _cases_needed(data)
+    yield "**Limitations**"
+    yield "\n".join(f"- {item}" for item in verdict["limitations"])
+
+
+def _cases_needed(data: dict[str, Any]) -> Iterable[str]:
+    """Only for NOT ENOUGH DATA. A larger test is always a new run."""
+    needed, compared = data["verdict"]["cases_needed"], data["cases"]["compared"]
+    if needed is None:
+        return
+    if needed > compared:
         yield (
             f"**Cases needed:** {needed} in total, in a new run with the number fixed in advance. "
             "Don't add cases to this run."
         )
-    elif needed:
-        yield f"**Cases needed:** {needed} in total by calculation. This run had {compared}."
-    yield "**Limitations**"
-    yield "\n".join(f"- {item}" for item in verdict["limitations"])
+        return
+    plan, rate = data["plan"], data["primary"]["is_rate"]
+    mid, half = (_difference(value, rate).lstrip("+") for value in (plan["mid"], plan["mid"] / 2))
+    yield (
+        f"**Cases:** This run had {compared} cases. The calculated number was {needed}, which "
+        f"gives a chance of about {plan['power']:.0%} for a decision if the real difference is 0 "
+        f"or {mid}. This run still gave no decision, which can happen by chance or when the real "
+        f"difference is between 0 and {mid}."
+    )
+    larger = data["primary"]["cases_for_half_mid"]
+    if larger > compared:
+        yield (
+            f"**For a clearer answer:** start a new run with {larger} cases, fixed in advance. "
+            f"That is enough to detect a difference of {half}, half of the MID. Don't add cases "
+            "to this run."
+        )
 
 
 def _primary(data: dict[str, Any]) -> Iterable[str]:
@@ -246,7 +267,24 @@ def _secondary(data: dict[str, Any]) -> Iterable[str]:
     if not data["secondary"]:
         return
     yield "## Secondary metrics"
-    yield "For information only. The p-values have a Holm correction."
+    level = data["plan"]["significance_level"]
+    yield (
+        "These metrics show in more detail where the systems differ. They never change the "
+        "verdict: only the primary metric decides it."
+    )
+    yield "\n".join(
+        [
+            "- **Better:** whether a higher or a lower value is good.",
+            "- **B - A:** the difference between the systems. "
+            "The 95% interval is its likely range.",
+            "- **p:** how likely a difference at least this large would be if both systems were "
+            f"equal. At {level:g} or below, luck alone is an unlikely explanation.",
+            "- **Correction of p:** the more metrics are compared, the more likely one of them "
+            "looks different only by luck. The Holm correction raises the p-values to allow for "
+            "this. The intervals are not corrected, so trust p if the two disagree.",
+            "- **Cases:** how many cases could be compared for this metric.",
+        ]
+    )
     rows = []
     for item in data["secondary"]:
         rate = item["is_rate"]

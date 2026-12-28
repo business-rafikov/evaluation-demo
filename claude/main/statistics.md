@@ -30,6 +30,9 @@ Formula: `cases = factor x variance of the case differences / MID^2`
 - Factor 8.56 confirms that two equal systems are equivalent (80% power).
 - For "not enough data", the report uses the larger factor, so that a new run of
   that size can support either result.
+- If a run already has that number and still gives no decision, the report also shows
+  the number for a real difference of half the MID (factor 7.85). It never uses the
+  observed difference.
 
 I simulated the whole verdict procedure, 2,000 runs per row, with 3 repeats and a
 MID of 10 points. System A is stable, like the baseline. Pass rates are near 50%,

@@ -13,6 +13,7 @@ from evaluator.stats.estimates import (
     bootstrap_means,
     case_variance,
     cases_needed,
+    cases_to_detect,
     mcnemar_test,
     mean_interval,
     percentile_interval,
@@ -65,6 +66,7 @@ class Comparison:
     p_value: float
     variance: float
     cases_needed: int
+    cases_for_half_mid: int
 
 
 @dataclass(frozen=True)
@@ -116,6 +118,9 @@ def compare(
         cases_needed=cases_needed(
             variance, plan.mid, plan.significance_level, plan.power, MIN_CASES_FOR_EQUIVALENT
         ),
+        cases_for_half_mid=cases_to_detect(
+            variance, plan.mid / 2, plan.significance_level, plan.power
+        ),
     )
 
 
@@ -163,11 +168,6 @@ def decide(comparison: Comparison | None, plan: Plan, excluded: int, unfinished:
         )
     if significant:
         notes.append("The primary test is significant, but the 95% interval includes zero.")
-    if comparison.cases >= comparison.cases_needed:
-        notes.append(
-            "The run already has the calculated number of cases. The real difference is probably "
-            "close to the MID, so a new run of the same size can also end without a decision."
-        )
     return Decision(
         Verdict.NOT_ENOUGH_DATA,
         "The data shows neither a clear winner nor that the systems are equivalent.",

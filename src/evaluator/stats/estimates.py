@@ -184,6 +184,14 @@ def case_variance(scores: PairedScores) -> float:
     return squared_error * scores.cases
 
 
+def cases_to_detect(
+    variance: float, difference: float, significance_level: float, power: float
+) -> int:
+    """Number of cases that shows a real difference of this size with the given power."""
+    factor = (stats.norm.ppf(1 - significance_level / 2) + stats.norm.ppf(power)) ** 2
+    return math.ceil(float(factor) * variance / difference**2)
+
+
 def cases_needed(
     variance: float, mid: float, significance_level: float, power: float, minimum: int
 ) -> int:

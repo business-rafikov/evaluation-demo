@@ -10,6 +10,7 @@ from evaluator.stats.estimates import (
     bootstrap_means,
     case_variance,
     cases_needed,
+    cases_to_detect,
     holm,
     mcnemar_test,
     mean_interval,
@@ -158,6 +159,8 @@ def test_cases_needed_matches_the_textbook_formula() -> None:
     assert cases_needed(0.49, 0.10, 0.05, 0.80, 100) == 420
     assert cases_needed(0.49, 0.10, 0.01, 0.80, 100) == 573
     assert cases_needed(0.0, 0.10, 0.05, 0.80, 100) == 100
+    # (1.95996 + 0.84162)^2 x 0.4 / 0.05^2
+    assert cases_to_detect(0.4, 0.05, 0.05, 0.80) == 1256
 
 
 def test_variance_of_single_and_grouped_cases() -> None:

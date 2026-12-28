@@ -250,6 +250,7 @@ def test_complete_demo_run(tmp_path: Path, scenario: str) -> None:
                 "## Verdict",
                 "## Primary metric",
                 "## Secondary metrics",
+                "They never change the verdict",
                 "## Agreement between scores",
                 "## Cost and speed",
                 "## Failed and excluded cases",

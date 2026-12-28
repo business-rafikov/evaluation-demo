@@ -1,14 +1,14 @@
 # Fake systems with known accuracy
 
-**A:** Fake 70%, **B:** Fake 80%. Run `20261226-154423-d835`, case set `sums/demo`, finished.
+**A:** Fake 70%, **B:** Fake 80%. Run `20261228-195725-e150`, case set `sums/demo`, finished.
 
 ## Verdict: NOT ENOUGH DATA
 
 **Rule:** The data shows neither a clear winner nor that the systems are equivalent.
 
-The run already has the calculated number of cases. The real difference is probably close to the MID, so a new run of the same size can also end without a decision.
+**Cases:** This run had 450 cases. The calculated number was 341, which gives a chance of about 80% for a decision if the real difference is 0 or 10.0 points. This run still gave no decision, which can happen by chance or when the real difference is between 0 and 10.0 points.
 
-**Cases needed:** 341 in total by calculation. This run had 450.
+**For a clearer answer:** start a new run with 1250 cases, fixed in advance. That is enough to detect a difference of 5.0 points, half of the MID. Don't add cases to this run.
 
 **Limitations**
 
@@ -32,7 +32,13 @@ The run already has the calculated number of cases. The real difference is proba
 
 ## Secondary metrics
 
-For information only. The p-values have a Holm correction.
+These metrics show in more detail where the systems differ. They never change the verdict: only the primary metric decides it.
+
+- **Better:** whether a higher or a lower value is good.
+- **B - A:** the difference between the systems. The 95% interval is its likely range.
+- **p:** how likely a difference at least this large would be if both systems were equal. At 0.05 or below, luck alone is an unlikely explanation.
+- **Correction of p:** the more metrics are compared, the more likely one of them looks different only by luck. The Holm correction raises the p-values to allow for this. The intervals are not corrected, so trust p if the two disagree.
+- **Cases:** how many cases could be compared for this metric.
 
 | Metric | Better | A | B | B - A | 95% interval | p | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- |

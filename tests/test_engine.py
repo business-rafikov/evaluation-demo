@@ -19,7 +19,7 @@ from evaluator.config import load_settings
 from evaluator.engine import Engine, EngineError
 from evaluator.gateway import CALL_HEADER, Gateway, GatewayRequest, NotAllowedError
 from evaluator.labels import LabelError, parse
-from evaluator.report import _text
+from evaluator.report import _cases_needed, _text
 from evaluator.run_config import ConfigError, RunConfig
 from evaluator.storage import (
     Case,
@@ -582,3 +582,22 @@ def test_labels_hide_the_system_and_the_judge(world: World) -> None:
 def test_report_text_from_outside_can_not_change_the_page() -> None:
     assert _text("<script>x</script> | a\n# b") == "&lt;script>x&lt;/script> \\| a # b"
     assert _text("< 0.001") == "< 0.001"
+
+
+def test_text_about_the_number_of_cases() -> None:
+    def text(needed: int | None, larger: int) -> str:
+        data = {
+            "verdict": {"cases_needed": needed},
+            "cases": {"compared": 450},
+            "plan": {"mid": 0.1, "power": 0.8},
+            "primary": {"is_rate": True, "cases_for_half_mid": larger},
+        }
+        return " ".join(_cases_needed(data))
+
+    assert text(None, 0) == ""
+    assert "**Cases needed:** 600 in total" in text(600, 2400)
+    enough = text(341, 1250)
+    assert "had 450 cases. The calculated number was 341" in enough
+    assert "with 1250 cases" in enough
+    assert "difference of 5.0 points" in enough
+    assert "new run with" not in text(100, 400)
