@@ -7,7 +7,7 @@ the same files again from a fixed seed. The files hold only our own generated da
 | --- | --- | --- |
 | `anomalies/development`, `forecasts/development` | 200 each | Tuning prompts and thresholds |
 | `anomalies/final`, `forecasts/final` | 450 each | Final evaluation only |
-| `sums/demo` | 450 | Trivial additions for the fake systems |
+| `sums/demo` | 450 | Simple additions for the fake systems, [see below](#sums). Not a financial scenario |
 
 Every case is about another company, and no company is in two sets. Money in the
 balances always follows: closing = opening + incoming - outgoing, except where an
@@ -42,3 +42,17 @@ How the task is read:
 - WAPE for incoming and outgoing covers all months up to that horizon.
 - The balance error is measured at the end of month 1, 3 and 6, and divided by the
   average monthly outgoing amount of the last 12 known months.
+
+## Sums
+
+450 very simple tasks for the fake systems. They have nothing to do with finance or AI.
+`data` has three `numbers`, for example 57, 67 and 94. The question is "Add the numbers",
+and the correct answer is `sum`: 218.
+
+**Why it exists:** the fake systems test our statistics, so we must know how often they are
+right. Adding three numbers is so easy that a program never makes a mistake by accident.
+A fake system is wrong only when it is told to be, for example in 30% of cases. Then we
+can check that the service reports what we already know.
+
+**Where it is used:** in the free demo, `config/runs/fake-systems.yaml`, and in the
+[example report](example-report.md).

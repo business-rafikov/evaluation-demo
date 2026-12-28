@@ -53,7 +53,7 @@ Tested systems run in separate containers and never see the answer keys. Details
 name: Fake systems with known accuracy
 system_a: { name: Fake 70%, url: "http://fake-a:8000/answer" }
 system_b: { name: Fake 80%, url: "http://fake-b:8000/answer" }
-case_set: sums/demo
+case_set: sums/demo # simple additions, only for the fake systems
 criteria:
   - { name: sum, type: number, field: sum, tolerance: 0 }
 primary_metric: sum.passed

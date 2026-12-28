@@ -15,7 +15,8 @@ docker compose up --build --detach --wait
 docker compose exec evaluator python -m evaluator run config/runs/fake-systems.yaml
 ```
 
-System A is right in 70% of cases, B in 80%. Try other values:
+System A is right in 70% of cases, B in 80%. The cases are [simple additions](../data/datasets.md#sums),
+so that a fake system is wrong only on purpose. Try other values:
 
 ```bash
 FAKE_A_ACCURACY=0.8 FAKE_B_ACCURACY=0.95 docker compose up --detach --wait
