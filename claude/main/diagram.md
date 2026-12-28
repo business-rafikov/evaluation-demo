@@ -6,7 +6,7 @@ flowchart LR
     cli[Command line] -->|write commands| api
     cli -->|read only| runs
 
-    subgraph evaluator[evaluator container]
+    subgraph evaluator[Evaluation service, folder src/evaluator/]
         api[API] --> engine[Run engine]
         engine --> scoring[Automatic scoring]
         engine --> judge[Judge]
@@ -22,18 +22,18 @@ flowchart LR
     report --> runs[(runs)]
     ai --> runs
 
-    subgraph real[Real comparison]
-        baseline[System A: baseline]
-        agent[System B: AI agent]
+    subgraph demo[Demo systems, folder demo/]
+        subgraph real[Pair for the real comparison]
+            baseline[System A: baseline<br>demo/baseline]
+            agent[System B: AI agent<br>demo/ai]
+        end
+        subgraph fakes[Pair for testing the statistics]
+            fakeA[System A: fake-a<br>demo/fake]
+            fakeB[System B: fake-b<br>demo/fake]
+        end
     end
 
-    subgraph fakes[Test of the statistics]
-        fakeA[System A: fake-a]
-        fakeB[System B: fake-b]
-    end
-
-    engine -->|same case| real
-    engine -.->|or: same case| fakes
+    engine -->|same case to A and B| demo
     agent --> endpoint
     ai -->|real AI on| provider[Claude API]
     ai -.->|real AI off| fakeAI[Fake AI]
@@ -41,6 +41,9 @@ flowchart LR
     classDef fake stroke-dasharray: 5 5
     class fakeA,fakeB,fakeAI fake
 ```
+
+The evaluation service and each demo system run in their own container. The demo systems are
+only examples: you can compare your own systems instead. One run uses one pair, A and B.
 
 Fake parts have a dashed border. There are two kinds:
 
