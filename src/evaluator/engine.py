@@ -1,4 +1,9 @@
-"""Runs evaluations: call order, exclusions, pause and resume."""
+"""Carries out an evaluation run from start to report.
+
+It sends the cases to both systems, asks the judge, saves every finished
+call and writes the report. It can pause a run and resume it without
+repeating finished calls.
+"""
 
 import asyncio
 import logging

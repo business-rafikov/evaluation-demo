@@ -1,1 +1,1 @@
-"""Tests. They make no network calls and cost nothing."""
+"""Automatic tests. They use no outside network and cost nothing."""

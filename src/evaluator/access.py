@@ -1,4 +1,8 @@
-"""API key check and request limit."""
+"""Protects the REST API with keys and a request limit.
+
+KeyGuard checks the key of every request and counts the requests of each
+key per minute.
+"""
 
 import hashlib
 import hmac

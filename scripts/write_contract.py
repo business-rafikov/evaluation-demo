@@ -1,4 +1,8 @@
-"""Write the OpenAPI file of the contract for tested systems."""
+"""Writes contract/openapi.yaml, the contract for tested systems.
+
+It is generated from src/evaluator/contract.py. Run it after a change
+there.
+"""
 
 from pathlib import Path
 

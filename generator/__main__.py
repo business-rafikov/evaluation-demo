@@ -1,4 +1,7 @@
-"""Write dataset/ and evaluation/ with: python -m generator."""
+"""Writes all test cases to files with `python -m generator`.
+
+Input data goes to dataset/, questions and answer keys to evaluation/.
+"""
 
 from pathlib import Path
 

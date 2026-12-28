@@ -1,6 +1,9 @@
-"""One interface for all AI calls.
+"""The one way to call an AI model from this service.
 
-It applies size limits, the budget, retries and validation.
+The judge and the internal AI endpoint both use it. It checks the size
+of the request, reserves the cost, calls the provider, tries again after
+a failure and checks the answer. If AI calls are switched off, it uses
+the fake provider.
 """
 
 import asyncio

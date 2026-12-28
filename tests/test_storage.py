@@ -1,4 +1,8 @@
-"""Storage rules: crashes, resume, locks and parallel writes."""
+"""Tests that no results are lost or damaged.
+
+They include a crash during writing, resuming a run, a second writing
+process and parallel writes.
+"""
 
 import json
 import os

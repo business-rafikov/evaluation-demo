@@ -1,1 +1,1 @@
-"""Scripts for development and local checks."""
+"""Programs for development. The service doesn't need them."""

@@ -1,4 +1,4 @@
-"""Automatic scores, criteria and case sets."""
+"""Tests the automatic scores and reading of test cases."""
 
 import math
 from pathlib import Path

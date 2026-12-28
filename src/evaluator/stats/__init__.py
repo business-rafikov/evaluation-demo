@@ -1,7 +1,5 @@
-"""Statistics.
+"""Statistics that show if a difference is real or only luck.
 
-Pure functions: no files, no network, same input and seed give the same
-result.
-
-The methods are explained in claude/main/statistics.md.
+It only calculates: no files, no network. The same input and seed give
+the same result. The methods are explained in claude/main/statistics.md.
 """

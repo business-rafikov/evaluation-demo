@@ -1,4 +1,7 @@
-"""Shared parts of the generators."""
+"""Small helpers that all scenarios of the generator use.
+
+Examples are random numbers from the seed, company names and months.
+"""
 
 import datetime as dt
 from dataclasses import dataclass

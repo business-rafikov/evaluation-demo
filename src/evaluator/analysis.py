@@ -1,6 +1,8 @@
-"""From finished calls to scores, comparison and verdict.
+"""Turns the finished calls of a run into results.
 
-No file or network access.
+It scores the answers, compares the two systems, gets the verdict and
+adds cost, speed and agreement between scores. report.py then writes the
+results as a report. It only calculates: no file or network access.
 """
 
 from collections import defaultdict

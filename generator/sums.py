@@ -1,6 +1,7 @@
-"""Trivial case set for the fake systems.
+"""Creates simple additions for the fake systems.
 
-It checks the service, not an AI system.
+They check the service, not an AI system. The task is so easy that a
+fake system is wrong only on purpose.
 """
 
 from evaluator.storage import Case, CaseInput, CaseKey

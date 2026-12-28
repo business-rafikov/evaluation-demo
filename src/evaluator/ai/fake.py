@@ -1,6 +1,7 @@
-"""Fake provider: valid but meaningless answers.
+"""Fake AI provider for tests and the free demo.
 
-It costs nothing and needs no key.
+It returns answers with a valid form but no meaning. It costs nothing
+and needs no key.
 """
 
 import hashlib

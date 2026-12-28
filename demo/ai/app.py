@@ -1,6 +1,8 @@
-"""HTTP service of the AI system.
+"""Web server of the AI demo system.
 
-It has no provider key and no way to the internet.
+It gets a case over HTTP, lets agent.py solve it and returns the answer.
+It has no provider key and no way to the internet, so it gets AI answers
+from the evaluation service.
 """
 
 import os

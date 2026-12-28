@@ -1,4 +1,8 @@
-"""HTTP service of the baseline."""
+"""Web server of the baseline system.
+
+It gets a case over HTTP, chooses the rules or the forecast method, and
+returns the answer with a short explanation.
+"""
 
 from collections import Counter
 from typing import Any

@@ -1,4 +1,8 @@
-"""HTTP client for tested systems and external judges."""
+"""Sends HTTP requests to tested systems and external judges.
+
+It checks the host, limits time and size, tries again after a failure
+and checks that the response has the right form.
+"""
 
 import asyncio
 import time

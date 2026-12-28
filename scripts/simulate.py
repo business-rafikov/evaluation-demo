@@ -1,4 +1,7 @@
-"""Check the pass marks of the statistics with simulated runs.
+"""Checks with simulated runs that the statistics can be trusted.
+
+The true result of each simulated run is known, so wrong verdicts can be
+counted.
 
 Full version: 2,000 runs per setting, compared with the pass marks in
 CLAUDE.md. Short version (--short): 200 runs. It fails only if the

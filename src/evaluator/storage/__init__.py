@@ -1,4 +1,8 @@
-"""The only package that reads and writes files."""
+"""Reads and writes all files of the service.
+
+No other package opens files, so that a database could replace them
+later without changes elsewhere.
+"""
 
 from evaluator.storage.cases import Case, CaseInput, CaseKey, CaseSet, CaseStore
 from evaluator.storage.errors import (

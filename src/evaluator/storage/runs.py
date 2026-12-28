@@ -1,8 +1,8 @@
-"""The runs folder.
+"""Reads and writes the results of runs in the runs folder.
 
-`RunReader` works without a lock. `RunWriter` holds an exclusive lock,
-so only one process can write. The operating system releases the lock
-when the process ends or crashes.
+`RunReader` only reads and works without a lock. `RunWriter` holds an
+exclusive lock, so only one process can write. The operating system
+releases the lock when the process ends or crashes.
 """
 
 import fcntl

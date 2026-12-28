@@ -1,8 +1,12 @@
-"""AI answers for a demo system, only while its answer is awaited.
+"""Internal endpoint that gives AI answers to the AI demo system.
 
-Every attempt to call a system gets a random call id in a header. The
-system sends the id back with its AI requests, so that each request
-belongs to exactly one open call.
+The demo system has no provider key, so it asks this service. A request
+is accepted only while the service waits for the system's answer to a
+case.
+
+How it works: every attempt to call a system gets a random call id in a
+header. The system sends the id back with its AI requests, so that each
+request belongs to exactly one open call.
 """
 
 import secrets

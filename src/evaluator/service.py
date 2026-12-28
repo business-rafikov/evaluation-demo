@@ -1,4 +1,8 @@
-"""Connects all parts of the service."""
+"""Creates all parts of the service and connects them.
+
+This is the only place that decides which parts work together, for
+example which AI adapters exist. Tests use it to replace parts.
+"""
 
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager

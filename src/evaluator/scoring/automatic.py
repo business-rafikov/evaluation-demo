@@ -1,4 +1,8 @@
-"""Automatic scores, calculated from the answer key."""
+"""Compares an answer with the answer key and calculates its score.
+
+It decides if the case passed and calculates metrics such as F1 or the
+forecast error. No AI is used.
+"""
 
 from dataclasses import dataclass
 from typing import Any

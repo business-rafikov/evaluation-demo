@@ -1,4 +1,7 @@
-"""Whole runs with fake systems, without network."""
+"""Tests complete runs, from the first call to the report.
+
+They use simulated systems, and include failures, pause and resume.
+"""
 
 import asyncio
 import json

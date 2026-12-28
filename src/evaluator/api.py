@@ -1,4 +1,8 @@
-"""REST API. Every request needs an API key, except the health check."""
+"""REST API that lets other programs control the service.
+
+They can start, pause and resume runs, and read reports and logs. Every
+request needs an API key, except the health check.
+"""
 
 import hmac
 import time

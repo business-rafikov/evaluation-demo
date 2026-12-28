@@ -1,4 +1,8 @@
-"""Small config files."""
+"""Reads and writes single files that are not a part of a run.
+
+Examples are the models file, run configs and files that the user names
+on the command line.
+"""
 
 from pathlib import Path
 from typing import Any

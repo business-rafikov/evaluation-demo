@@ -1,4 +1,8 @@
-"""Comparison on the primary metric, and the verdict."""
+"""Compares the two systems and decides the verdict.
+
+The result is A BETTER, B BETTER, EQUIVALENT, NOT ENOUGH DATA or
+INVALID. The rules and their order are in CLAUDE.md.
+"""
 
 from dataclasses import dataclass
 from enum import StrEnum

@@ -1,6 +1,7 @@
-"""Prompts and answer schemas.
+"""Texts for the AI model, and the form that its answers must have.
 
-Change PROMPT_VERSION together with any change in this file.
+The texts explain how to work and which tools exist. Change
+PROMPT_VERSION together with any change in this file.
 """
 
 import datetime as dt

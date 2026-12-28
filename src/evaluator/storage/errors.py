@@ -1,4 +1,7 @@
-"""Storage errors."""
+"""Errors of reading and writing files.
+
+Examples are a missing run or a second writing process.
+"""
 
 
 class StorageError(Exception):

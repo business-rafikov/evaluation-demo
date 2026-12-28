@@ -1,4 +1,4 @@
-"""Finds anomalies with fixed rules.
+"""Finds anomalies in payments with fixed rules, without AI.
 
 It can't read notes, which is its known weakness.
 """

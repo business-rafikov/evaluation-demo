@@ -1,6 +1,7 @@
-"""Records stored in the run folder.
+"""Defines the lines that are saved in the files of a run.
 
-The formats are described in claude/main/storage.md.
+There is one class for each kind: the run itself, a call, a score and a
+cost. The formats are described in claude/main/storage.md.
 """
 
 from typing import Annotated, Any, Literal

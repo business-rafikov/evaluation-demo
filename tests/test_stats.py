@@ -1,4 +1,4 @@
-"""Statistics compared with published examples."""
+"""Tests the statistics against published examples."""
 
 import numpy as np
 import pytest

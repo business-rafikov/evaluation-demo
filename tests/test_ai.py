@@ -1,4 +1,7 @@
-"""AI connector, adapters and budget. No real provider is called."""
+"""Tests AI calls and the budget, without a real provider.
+
+They include retries, wrong answers and parallel calls at the limit.
+"""
 
 import asyncio
 import json

@@ -1,6 +1,8 @@
-"""Protection against overspending.
+"""Stops AI calls that could cost more than allowed.
 
-Every AI call reserves its maximum cost first.
+Before each call, the maximum possible cost is reserved and saved.
+Afterwards it is replaced by the real cost. A call that could exceed a
+limit is not made. Limits exist per call, run, day and month.
 """
 
 import threading

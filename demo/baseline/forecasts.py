@@ -1,4 +1,8 @@
-"""Forecasts from trend, season and level, without AI."""
+"""Forecasts cash flow with a classic statistical method, without AI.
+
+The Holt-Winters method continues the trend and the season of the past
+months.
+"""
 
 import warnings
 from typing import Any

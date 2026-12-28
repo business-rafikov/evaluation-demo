@@ -1,4 +1,7 @@
-"""Test doubles shared by several test files."""
+"""Replacements for real parts, shared by several test files.
+
+An example is an AI provider that returns prepared answers.
+"""
 
 import asyncio
 from collections.abc import Mapping

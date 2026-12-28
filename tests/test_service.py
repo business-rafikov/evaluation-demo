@@ -1,4 +1,4 @@
-"""Settings, API and command line."""
+"""Tests the settings, the REST API and the command-line tool."""
 
 from collections.abc import Iterator
 from datetime import UTC, datetime

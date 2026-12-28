@@ -1,6 +1,7 @@
-"""Scenario 2: monthly cash flow to forecast.
+"""Creates the cases of scenario 2: forecast the cash flow.
 
-It has a trend, seasonality, noise and sudden changes.
+Each case has the monthly history of one company, with a trend,
+seasonality, noise and sudden changes.
 """
 
 import numpy as np

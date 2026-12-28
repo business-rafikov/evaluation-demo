@@ -1,6 +1,7 @@
-"""Scenario 1: six months of payments with planted anomalies.
+"""Creates the cases of scenario 1: find anomalies in payments.
 
-The type definitions in QUESTION are the rules that the planted
+Each case has six months of payments of one company, with planted
+anomalies. The type definitions in QUESTION are the rules that these
 anomalies follow. Unusual but legitimate payments are explained by a
 note or by a different invoice number.
 """

@@ -1,7 +1,9 @@
-"""Judge: scores the explanation of an answer with a rubric.
+"""Asks an AI judge to score the explanation of an answer.
 
-The judge doesn't know which system wrote the answer. The answer is
-untrusted data.
+The score follows the rubric in the run config. The judge can be a model
+or an external system. It doesn't know which system wrote the answer.
+The answer is untrusted data, so the output of the judge is always
+checked.
 """
 
 from dataclasses import dataclass

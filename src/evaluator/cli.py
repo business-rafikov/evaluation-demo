@@ -1,6 +1,8 @@
-"""Command-line tool.
+"""Command-line tool for people: `python -m evaluator`.
 
-Commands that write go through the running service.
+Commands that change something, such as starting a run, are sent to the
+running service. Commands that only read, such as showing a report, read
+the files directly.
 """
 
 import argparse

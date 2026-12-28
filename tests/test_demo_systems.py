@@ -1,4 +1,7 @@
-"""Demo systems, and complete runs with fake AI answers."""
+"""Tests the baseline and the AI demo system.
+
+They include complete runs through the service with fake AI answers.
+"""
 
 import ast
 import asyncio

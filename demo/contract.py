@@ -1,7 +1,7 @@
-"""The HTTP contract on the side of a tested system.
+"""Defines the messages that a tested system gets and returns.
 
 It is written as an external team would do it from
-contract/openapi.yaml.
+contract/openapi.yaml, so it doesn't use the classes of the service.
 """
 
 from typing import Any, Literal

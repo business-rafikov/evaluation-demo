@@ -1,4 +1,7 @@
-"""JSON text without NaN and infinity."""
+"""Writes JSON in the same way everywhere in the service.
+
+NaN and infinity are refused, because they are not valid JSON.
+"""
 
 import json
 from typing import Any

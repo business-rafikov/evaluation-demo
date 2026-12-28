@@ -1,4 +1,4 @@
-"""The contract for tested systems, and the fake system."""
+"""Tests the contract for tested systems and the fake system."""
 
 from pathlib import Path
 

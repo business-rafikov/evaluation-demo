@@ -1,4 +1,8 @@
-"""Types shared by all AI providers."""
+"""Defines requests, replies and errors of AI calls.
+
+They are the same for all providers, so that other code doesn't depend
+on one provider.
+"""
 
 import math
 from dataclasses import dataclass

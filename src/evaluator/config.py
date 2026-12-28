@@ -1,4 +1,8 @@
-"""Service settings from environment variables (see .env.example)."""
+"""Settings of the whole service, read from environment variables.
+
+Examples are keys, allowed hosts and money limits. They are listed in
+.env.example. The settings of a single run are in run_config.py.
+"""
 
 from collections.abc import Mapping
 from typing import Annotated

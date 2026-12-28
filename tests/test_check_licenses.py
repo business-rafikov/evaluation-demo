@@ -1,4 +1,4 @@
-"""License check."""
+"""Tests that the license check finds forbidden licenses."""
 
 import pytest
 

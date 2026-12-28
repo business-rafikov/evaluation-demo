@@ -1,4 +1,8 @@
-"""Rates, differences, intervals and tests for paired cases."""
+"""Statistical methods for comparing two systems on the same cases.
+
+It contains confidence intervals, significance tests and the number of
+cases needed. verdict.py uses them to decide.
+"""
 
 import math
 from collections.abc import Sequence

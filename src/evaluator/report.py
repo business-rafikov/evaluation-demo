@@ -1,6 +1,8 @@
-"""Reports in JSON and Markdown.
+"""Writes the results of a run as a report for the user.
 
-The Markdown text is made only from the JSON data.
+build_report collects all results as data for report.json. to_markdown
+turns the same data into readable text for report.md, so both files
+always say the same.
 """
 
 import re

@@ -1,6 +1,7 @@
-"""Calculations that the AI system can ask for.
+"""Calculations that the AI model can ask for.
 
-They use only the input of the case.
+Code calculates exactly, while a model can make mistakes. The tools use
+only the data of the current case.
 """
 
 from collections.abc import Callable

@@ -1,7 +1,7 @@
-"""The agent loop of the AI system.
+"""Solves one case with an AI model, step by step.
 
-It asks the model, runs a calculation if the model wants one, and
-returns the answer.
+In each step, the model either asks for a calculation or gives the final
+answer. The number of steps is limited.
 """
 
 import json

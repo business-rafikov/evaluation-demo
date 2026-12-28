@@ -1,4 +1,9 @@
-"""The config of one run, and all checks before the first call."""
+"""Defines the config of one run and checks it before the first call.
+
+The config names the two systems, the cases, the scoring criteria and
+the limits. The checks find mistakes before any money is spent. Settings
+of the whole service are in config.py.
+"""
 
 import os
 from dataclasses import dataclass

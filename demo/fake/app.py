@@ -1,7 +1,8 @@
-"""Fake system that is wrong on purpose in a known share of cases.
+"""Web server of a fake system that is sometimes wrong on purpose.
 
-It has no access to answer keys. It can be right because the task is
-trivial: data = {"numbers": [1, 2, 3]}, correct answer = {"sum": 6}.
+The share of correct answers is a setting, for example 70%. It has no
+access to answer keys. It can be right because the task is trivial: data
+= {"numbers": [1, 2, 3]}, correct answer = {"sum": 6}.
 """
 
 import hashlib

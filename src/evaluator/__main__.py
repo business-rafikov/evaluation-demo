@@ -1,4 +1,4 @@
-"""Allow `python -m evaluator`."""
+"""Starts the command-line tool with `python -m evaluator`."""
 
 import sys
 

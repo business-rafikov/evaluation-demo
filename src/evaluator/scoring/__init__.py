@@ -1,1 +1,5 @@
-"""Scoring criteria. Pure functions without file or network access."""
+"""Scoring rules, and automatic scores that code calculates.
+
+It only calculates: no file or network access. Scores of the AI judge
+are in judge.py.
+"""

@@ -1,4 +1,8 @@
-"""File for human labels. It hides the system and the judge score."""
+"""Creates and reads the file in which a person scores answers.
+
+These human scores show if the AI judge can be trusted. The file hides
+which system wrote the answer and what the judge gave.
+"""
 
 import csv
 import hashlib

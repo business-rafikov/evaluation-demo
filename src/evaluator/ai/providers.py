@@ -1,4 +1,9 @@
-"""Adapters for real AI providers."""
+"""Connects to real AI providers.
+
+There is one adapter for the Claude API and one for providers with an
+API like the one of OpenAI. Each translates our request and the
+provider's reply.
+"""
 
 import os
 from typing import Any

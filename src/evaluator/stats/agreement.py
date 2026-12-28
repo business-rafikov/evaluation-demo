@@ -1,4 +1,8 @@
-"""Agreement between two sources of scores."""
+"""Measures how well two sources of scores agree.
+
+It is used to compare the judge with the automatic scores and with a
+person.
+"""
 
 from collections.abc import Sequence
 from dataclasses import dataclass

@@ -1,4 +1,9 @@
-"""The HTTP contract that every tested system follows."""
+"""Defines the messages between the service and a tested system.
+
+SystemRequest is what every tested system gets, and SystemResponse is
+what it must return. The file contract/openapi.yaml is generated from
+these classes.
+"""
 
 import json
 import math

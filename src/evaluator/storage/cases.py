@@ -1,6 +1,7 @@
-"""Case sets.
+"""Reads and writes the test cases.
 
-Input data is in dataset/, questions and answer keys are in evaluation/.
+Each case has two parts: the input data in dataset/, and the question
+with the correct answer in evaluation/. This file puts them together.
 """
 
 import hashlib

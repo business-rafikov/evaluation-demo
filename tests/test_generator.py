@@ -1,6 +1,7 @@
-"""The generated data follows its own rules.
+"""Tests that the generated cases follow their own rules.
 
-The checks don't use the generator's internals.
+For example, balances must add up. The checks don't use the code of the
+generator that they test.
 """
 
 import datetime as dt

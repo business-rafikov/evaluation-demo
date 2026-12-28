@@ -1,4 +1,8 @@
-"""Scoring criteria of the run config."""
+"""Defines the scoring rules that a run config can choose from.
+
+Examples are an exact match, a number with a tolerance or a rubric for
+the judge. automatic.py applies the rules, except the rubric.
+"""
 
 from typing import Annotated, Literal, Self
 

@@ -1,8 +1,9 @@
-"""Check the licenses of all locked packages, including indirect ones.
+"""Checks that all used packages have an allowed license.
 
-Fails if a package is missing in claude/legal/licenses.md, if the
-recorded version or license differs from the installed package, or if
-the license is not allowed or not known.
+It covers all locked packages, including indirect ones. It fails if a
+package is missing in claude/legal/licenses.md, if the recorded version
+or license differs from the installed package, or if the license is not
+allowed or not known.
 """
 
 import importlib.metadata
