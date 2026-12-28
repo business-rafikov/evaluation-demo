@@ -43,7 +43,8 @@ flowchart LR
     evaluator --> report[Report with verdict]
 ```
 
-Tested systems run in separate containers and never see the answer keys. Details:
+In the demo, system A is a baseline without AI and system B is a small
+[AI agent](claude/main/ai.md#ai-agent). Tested systems run in separate containers and never see the answer keys. Details:
 [architecture](claude/main/architecture.md), [diagram](claude/main/diagram.md),
 [security](claude/main/security.md), [protection against overspending](claude/main/costs.md).
 

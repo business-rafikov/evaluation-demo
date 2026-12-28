@@ -18,6 +18,50 @@
   refusal by the judge is a judge failure.
 - AI answers can't be reproduced exactly, even with the same config and seed.
 
+## AI agent
+The AI demo system (system B) is a small AI agent. A simple AI system asks the model once.
+An agent works in steps, and the model decides what the next step is.
+
+```mermaid
+flowchart LR
+    case[Question and data] --> model[Ask the model]
+    model --> choice{What does it want?}
+    choice -->|a calculation| tool[Our code calculates]
+    tool -->|result| model
+    choice -->|to answer| final[Final answer]
+```
+
+**Tools.** The model can ask for these calculations. AI models can make mistakes in
+arithmetic, so code does it exactly.
+
+| Scenario | Tool | What it calculates |
+| --- | --- | --- |
+| Anomalies | `check_balances` | Whether the balances of each month add up |
+| Anomalies | `list_payments` | All payments of one counterparty, by date |
+| Forecasts | `yearly_change` | Change from the same month one year earlier |
+| Forecasts | `season` | How each calendar month differs from the average |
+
+**Example.** A case has balances for six months:
+1. The model asks for `check_balances`.
+2. The code answers that the closing balance of March differs by 500.00.
+3. The model gives the final answer: `balance_mismatch` in March, with an explanation.
+
+**Limits**
+- At most 4 steps per answer. In the last step, only a final answer is allowed.
+- The agent stops if the model asks for the same calculation twice, asks for an unknown
+  one or answers in a wrong form. The case then counts as failed for this system.
+- The tools use only the data of the current case. They can't open files, use the internet
+  or change anything.
+- The agent has no provider key. Every step goes through the evaluation service, which
+  checks the budget and also counts the steps.
+
+**Code** in `demo/ai/`: `prompts.py` describes the tools to the model, `tools.py` calculates,
+and `agent.py` runs the steps. It is our own short code, without an agent framework.
+
+**What is not an agent:** the judge scores one answer at a time and has no tools. The
+baseline and the fake systems don't use AI. The evaluation service itself only sends cases,
+scores answers and calculates statistics.
+
 ## Judge
 - It uses the same model family as the AI demo system, so reports show the
   warning. The owner accepted this in [approvals.md](approvals.md).

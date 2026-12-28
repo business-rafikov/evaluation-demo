@@ -23,7 +23,7 @@ flowchart LR
     ai --> runs
 
     engine -->|same case| sysA[System A: baseline]
-    engine -->|same case| sysB[System B: AI system]
+    engine -->|same case| sysB[System B: AI agent]
     sysB --> endpoint
     ai --> provider[Claude API or fake adapter]
 ```

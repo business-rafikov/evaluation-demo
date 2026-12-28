@@ -61,8 +61,8 @@ docker compose exec -T evaluator python -m evaluator labels-import RUN - < label
 
 - **Baseline:** fixed rules for anomalies, and the Holt-Winters method for forecasts.
   It ignores notes, so it gives false alarms for explained events.
-- **AI system:** up to 4 steps per case. The model can ask for simple calculations. It
-  stops if it repeats the same request.
+- **AI system:** a small AI agent. The model can ask for simple calculations before it
+  answers, in up to 4 steps. More: [AI agent](ai.md#ai-agent).
 - **Fake systems:** add numbers and are wrong on purpose in a known share of cases.
 
 ## Thresholds
