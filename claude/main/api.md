@@ -2,7 +2,7 @@
 
 With this API, other programs can control the evaluation service over HTTP: start a
 comparison of two systems, follow it and get the report. For work by hand, the
-[command-line tool](../main/demo.md) does the same and is easier.
+[command-line tool](demo.md) does the same and is easier.
 
 The project has two other APIs, which are not described here:
 
@@ -10,7 +10,7 @@ The project has two other APIs, which are not described here:
 | --- | --- | --- |
 | **This API** | Your program calls the evaluation service | This page |
 | API of a tested system | The evaluation service calls system A and system B | [`contract/openapi.yaml`](../../contract/openapi.yaml) |
-| API of the AI provider | The evaluation service calls the AI model, such as Claude | [ai.md](../main/ai.md) |
+| API of the AI provider | The evaluation service calls the AI model, such as Claude | [ai.md](ai.md) |
 
 ## Access
 

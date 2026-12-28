@@ -62,8 +62,8 @@ repeats: 1
 seed: 1
 ```
 
-All fields: [run config](claude/features/run-config.md). Other programs can
-control the service through its [REST API](claude/features/api.md). To test your own system, see
+All fields: [run config](claude/main/run-config.md). Other programs can
+control the service through its [REST API](claude/main/api.md). To test your own system, see
 [development](claude/dev/setup.md).
 
 ## Example report
