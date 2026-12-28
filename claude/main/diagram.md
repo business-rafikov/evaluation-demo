@@ -2,9 +2,9 @@
 
 ```mermaid
 flowchart LR
-    user[User] -->|API key| api
-    cli[Command line] -->|write commands| api
-    cli -->|read only| runs
+    user[User] -->|HTTP with API key| api
+    cli[Command line] -->|HTTP: write commands| api
+    cli -->|files: read only| runs
 
     subgraph evaluator[Evaluation service, folder src/evaluator/]
         api[API] --> engine[Run engine]
@@ -33,9 +33,9 @@ flowchart LR
         end
     end
 
-    engine -->|same case to A and B| demo
-    agent --> endpoint
-    ai -->|real AI on| provider[Claude API]
+    engine -->|HTTP: same case| demo
+    agent -->|HTTP: asks for AI answers| endpoint
+    ai -->|HTTPS: real AI on| provider[Claude API]
     ai -.->|real AI off| fakeAI[Fake AI]
 
     classDef fake stroke-dasharray: 5 5
@@ -44,6 +44,10 @@ flowchart LR
 
 The evaluation service and each demo system run in their own container. The demo systems are
 only examples: you can compare your own systems instead. One run uses one pair, A and B.
+
+Arrows marked HTTP or HTTPS go over a network. Arrows without this mark are function calls in
+the same program, or files. An external judge or an external system is also called over HTTP or
+HTTPS, depending on its address in the run config.
 
 Fake parts have a dashed border. There are two kinds:
 
