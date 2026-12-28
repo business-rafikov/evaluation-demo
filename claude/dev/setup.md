@@ -10,7 +10,8 @@ Needs Python 3.12, [`uv`](https://docs.astral.sh/uv/) and Docker.
 | `uv run python -m generator` | Write `dataset/` and `evaluation/` again |
 | `uv run python -m scripts.write_contract` | Write `contract/openapi.yaml` again |
 
-The rules are in [coding.md](../main/coding.md) and [workflow.md](../main/workflow.md).
+What each folder contains: [architecture.md](../main/architecture.md#folders). The rules are
+in [coding.md](../main/coding.md) and [workflow.md](../main/workflow.md).
 
 To test another system, write an HTTP service that follows
 [`contract/openapi.yaml`](../../contract/openapi.yaml), add its host to

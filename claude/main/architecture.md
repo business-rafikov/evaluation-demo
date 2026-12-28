@@ -14,7 +14,30 @@ Picture: [diagram.md](diagram.md).
 Tested systems have no volumes. They get all case data in the request. The
 provider key exists only in `evaluator`.
 
-## Modules
+## Folders
+
+| Folder | Content |
+| --- | --- |
+| `src/evaluator/` | The product: the evaluation service |
+| `demo/` | Example systems to compare: baseline, AI agent and fake systems |
+| `generator/` | Creates `dataset/` and `evaluation/`, once in advance |
+| `dataset/` | Input data of the cases |
+| `evaluation/` | Questions and answer keys |
+| `config/` | Models and example run configs |
+| `contract/` | OpenAPI file for tested systems |
+| `scripts/`, `tests/` | Local checks, simulations and tests |
+
+**Why `demo/` and `generator/` are not in `src/`:** `src/` holds only the product, which is a
+common Python convention.
+- The service runs without them. You can compare your own systems, and the generated files are
+  already in the repository.
+- The installable package and the Docker image of the service don't contain them.
+- The demo systems must not use code of the service, such as the scoring. The separate folder
+  makes this border visible. Docker enforces it: their image has no service code and no data.
+  They can still answer because they get each case in the request. The fake systems need no
+  answer key, because their task is trivial: adding numbers.
+
+## Modules of the service
 
 | Module | Job |
 | --- | --- |
@@ -41,10 +64,6 @@ provider key exists only in `evaluator`.
 A retry of a tested system starts its AI steps again. When this service or the judge
 fails on more than 5% of cases, the run pauses instead of wasting money. A resume then
 tries those cases again.
-
-`demo/` holds the demo and fake systems. They don't import the evaluator.
-Fake systems can answer without an answer
-key because their task is trivial: adding numbers. `generator/` creates `dataset/` and `evaluation/`.
 
 ## Main decisions
 
