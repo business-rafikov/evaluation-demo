@@ -379,7 +379,7 @@ spending.
 # Documentation
 
 - Save generated documentation in claude/, in these folders: data, decisions,
-  dev, features, legal, main.
+  dev, legal, main.
 - claude/main contains: approvals.md, rejections.md, architecture.md, coding.md,
   diagram.md, workflow.md, storage.md, statistics.md, security.md, ai.md,
   costs.md, demo.md, progress.md.

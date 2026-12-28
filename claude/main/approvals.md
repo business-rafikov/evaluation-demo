@@ -35,4 +35,4 @@ The owner approved:
 | 15 | Technical limits | As listed in [costs.md](costs.md). Money limits stay at 0 until the owner sets them. |
 | 16 | HTTP library | `httpx2`, the successor of `httpx`, for the whole service. |
 | 17 | Review | The owner reviews stages 3-7 together, at the end of stage 7. |
-| 18 | Documentation folders | No `features` folder. Its documents are in `claude/main`. This replaces the folder list in `CLAUDE.md`. |
+| 18 | Documentation folders | No `features` folder. Its documents are in `claude/main`. |
