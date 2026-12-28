@@ -66,8 +66,8 @@ of runs. The 95% interval contained the true difference in 94.3-95.5% of runs.
 
 ## Simulations of the finished module
 
-`uv run python -m scripts.simulate`, 2,000 runs per row, on 2026-12-26. All three
-pass marks are met: at most 6% wrong verdicts, at least 75% power, and 93-97%
+`uv run python -m scripts.simulate`, 2,000 runs per row, on 2026-12-26. The module
+reaches all three pass marks: at most 6% wrong verdicts, at least 75% power, and 93-97%
 coverage.
 
 | Setting | True difference | Cases | Wrong verdict | Found | Equivalent | Coverage | |

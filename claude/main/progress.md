@@ -6,7 +6,7 @@
 ## Finished
 
 - Stages 1-2: architecture, storage, Docker, contract, fake systems, local checks.
-- Stage 3: statistics module and simulations. All three pass marks are met
+- Stage 3: statistics module and simulations. It reaches all three pass marks
   ([statistics.md](statistics.md)).
 - Stage 4: generated data, answer keys, automatic scoring
   ([../data/datasets.md](../data/datasets.md)).
