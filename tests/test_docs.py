@@ -1,4 +1,4 @@
-"""Tests that the diagrams in the documentation match the code."""
+"""Tests that the documentation is complete and matches the code."""
 
 import ast
 import re
@@ -34,3 +34,10 @@ def test_the_list_links_to_every_diagram() -> None:
                 heading = re.sub(r"[^\w\- ]", "", line.lower()).strip().replace(" ", "-")
             if line.startswith("```mermaid"):
                 assert (path.resolve(), heading) in links
+
+
+def test_the_navigator_links_to_every_document() -> None:
+    text = Path("CLAUDE.md").read_text(encoding="utf-8").split("## Navigator", 1)[1]
+    links = set(re.findall(r"^\| \[[^\]]+\]\(([^)]+)\) \|", text, re.MULTILINE))
+    documents = {path.as_posix() for path in Path("claude").rglob("*.md")}
+    assert links == documents | {"README.md"}

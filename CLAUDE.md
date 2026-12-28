@@ -378,15 +378,61 @@ spending.
 
 # Documentation
 
-- Save generated documentation in claude/, in these folders: data, decisions,
-  dev, legal, main.
-- claude/main contains: approvals.md, rejections.md, architecture.md, coding.md,
-  diagram.md, workflow.md, storage.md, statistics.md, security.md, ai.md,
-  costs.md, demo.md, progress.md, api.md, run-config.md, diagram-list.md.
+- Save generated documentation in claude/, in the folders of this navigator.
 - storage.md describes every file format. Update it with each format change.
 - progress.md records the current stage, finished work, open problems and the
   next step. Read it at the start of each session and update it at the end.
 - Keep documents short. Don't repeat information in two places.
+- Update the navigator when a document is added, moved or removed.
+
+## Navigator
+
+Start here:
+
+| Document | What it explains |
+| --- | --- |
+| [README.md](README.md) | The project in short: problem, quick start, example, results |
+| [progress.md](claude/main/progress.md) | Current stage, finished work, open problems and next step |
+| [approvals.md](claude/main/approvals.md) | What the owner has decided and approved |
+| [rejections.md](claude/main/rejections.md) | Options that we rejected, and why |
+
+How the service works:
+
+| Document | What it explains |
+| --- | --- |
+| [architecture.md](claude/main/architecture.md) | Containers, folders, modules and main technical decisions |
+| [diagram-list.md](claude/main/diagram-list.md) | Links to all diagrams |
+| [diagram.md](claude/main/diagram.md) | Diagrams of the whole system and of the classes, table of errors |
+| [statistics.md](claude/main/statistics.md) | Statistical methods, when not to use them, number of cases, simulations |
+| [ai.md](claude/main/ai.md) | AI model, AI agent, judge and fake AI |
+| [storage.md](claude/main/storage.md) | Every file that the service reads or writes, and its format |
+| [datasets.md](claude/data/datasets.md) | Test cases: scenarios, questions and answer keys |
+
+How to use it:
+
+| Document | What it explains |
+| --- | --- |
+| [demo.md](claude/main/demo.md) | Start the demo, commands, demo systems and pass thresholds |
+| [run-config.md](claude/main/run-config.md) | All fields of the config of one run |
+| [api.md](claude/main/api.md) | REST API of the service |
+| [example-report.md](claude/data/example-report.md) | What a finished report looks like |
+
+Rules and limits:
+
+| Document | What it explains |
+| --- | --- |
+| [coding.md](claude/main/coding.md) | Coding rules. Read it before writing code |
+| [workflow.md](claude/main/workflow.md) | Limits of the cloud environment, GitHub Actions in stage 8, working rules |
+| [security.md](claude/main/security.md) | Risks, protection and keys |
+| [costs.md](claude/main/costs.md) | Limits, budgets and how to turn on real AI calls |
+| [licenses.md](claude/legal/licenses.md) | All packages with version, license and purpose |
+
+For developers:
+
+| Document | What it explains |
+| --- | --- |
+| [setup.md](claude/dev/setup.md) | Development commands and how to test another system |
+| [decisions](claude/decisions/README.md) | Where decisions are recorded |
 
 # Stages
 
