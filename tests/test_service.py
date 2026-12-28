@@ -120,6 +120,27 @@ def test_example_env_file_is_complete_and_shows_the_defaults() -> None:
     assert example == load_settings({}).model_dump(exclude=different)
 
 
+def test_ai_example_file_differs_only_in_the_ai_settings() -> None:
+    def read(name: str) -> dict[str, str]:
+        lines = Path(name).read_text(encoding="utf-8").splitlines()
+        return dict(line.split("=", 1) for line in lines if line and not line.startswith("#"))
+
+    normal, ai = read(".env.example"), read(".env.ai.example")
+    assert set(normal) == set(ai)
+    assert {name: value for name, value in ai.items() if value != normal[name]} == {
+        "EVALUATOR_INTERNAL_KEY": "",
+        "EVALUATOR_MAX_COST_PER_CALL_MICROUSD": "10000",
+        "EVALUATOR_MAX_COST_PER_RUN_MICROUSD": "15000000",
+        "EVALUATOR_DAILY_BUDGET_MICROUSD": "20000000",
+        "EVALUATOR_MONTHLY_BUDGET_MICROUSD": "50000000",
+    }
+    # Copying the file alone never starts real calls.
+    values = {name: value for name, value in ai.items() if name.startswith("EVALUATOR_")}
+    assert not load_settings(values).ai_enabled
+    with pytest.raises(SettingsError, match="INTERNAL_KEY"):
+        load_settings(values | {"EVALUATOR_AI_ENABLED": "true"})
+
+
 def test_real_ai_calls_need_an_own_internal_key() -> None:
     for key in ("", DEMO_INTERNAL_KEY):
         with pytest.raises(SettingsError, match="INTERNAL_KEY"):

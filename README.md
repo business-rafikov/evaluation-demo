@@ -28,7 +28,8 @@ docker compose up --build --detach --wait
 docker compose exec evaluator python -m evaluator run config/runs/fake-systems.yaml
 ```
 
-More commands: [demo instructions](claude/main/demo.md).
+More commands: [demo instructions](claude/main/demo.md). Settings for a real AI model:
+[`.env.ai.example`](.env.ai.example), explained in [costs](claude/main/costs.md#turn-on-real-ai-calls).
 
 ## How it works
 

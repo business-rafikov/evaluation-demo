@@ -188,7 +188,7 @@ def check(config: RunConfig, settings: Settings, connector: Connector, cases: Ca
                 problems.append(f"{name}: {error}")
         if part.api_key_env and not os.environ.get(part.api_key_env):
             problems.append(f"{name}: {part.api_key_env} is not set")
-    for model in used_models(config).values():
+    for model in sorted(set(used_models(config).values())):
         try:
             if not connector.has_key(model):
                 problems.append(f"The provider key for {model} is not set")

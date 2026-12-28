@@ -25,8 +25,44 @@ all money limits are 0.
 | Per day | $20 |
 | Per month | $50 |
 
+[`.env.ai.example`](../../.env.ai.example) contains all these values.
+
 The highest possible cost of one call is $0.006: 20,000 input and 8,000 output
 tokens at the prices in [ai.md](ai.md).
+
+## Turn on real AI calls
+
+Not before stage 8 is approved.
+
+1. Set the limits in the provider's console, see below.
+2. Copy the file with the suggested values. If you already have a `.env`, copy the values
+   by hand instead.
+
+   ```bash
+   cp -i .env.ai.example .env
+   ```
+
+3. In `.env`, set `ANTHROPIC_API_KEY`, `EVALUATOR_API_KEYS` and `EVALUATOR_INTERNAL_KEY`.
+   The file shows how to create the last two.
+4. Compare the prices in `config/models.yaml` with the provider's price page.
+5. Change `EVALUATOR_AI_ENABLED` to `true`.
+6. Apply the settings:
+
+   ```bash
+   docker compose up --detach --wait
+   ```
+
+7. Check the number of calls and the highest cost before every run:
+
+   ```bash
+   docker compose exec evaluator python -m evaluator run config/runs/anomalies-development.yaml --dry-run
+   ```
+
+The budget of a run is the lower of two values: the limit per run in `.env` and
+`budget_usd` in the run config.
+
+To stop all real calls, change the switch back to `false` and repeat step 6. Fake AI
+answers are then used again. A run started with real AI can't be resumed in this state.
 
 ## How spending is stopped
 
