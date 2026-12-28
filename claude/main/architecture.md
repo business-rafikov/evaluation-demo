@@ -6,7 +6,7 @@ Picture: [diagram.md](diagram.md).
 
 | Container | Job | Can read | Network |
 | --- | --- | --- | --- |
-| `evaluator` | API, run engine, scoring, statistics, reports, AI connector | `dataset/`, `evaluation/`, `runs/` | internal and outside |
+| `evaluator` | API, run engine, scoring, judge, statistics, reports, AI connector | `dataset/`, `evaluation/`, `runs/` | internal and outside |
 | `baseline` | Demo system without AI | nothing | internal only |
 | `ai-system` | Demo system with AI | nothing | internal only |
 | `fake-a`, `fake-b` | Fake systems with a known accuracy | nothing | internal only |

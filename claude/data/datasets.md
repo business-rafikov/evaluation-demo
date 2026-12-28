@@ -1,10 +1,7 @@
 # Datasets
 
 All companies, accounts and amounts are invented. `uv run python -m generator` writes
-the same files again from a fixed seed. The code in `generator/` holds the text of each
-question next to the rules for its data, because both must match. Systems and the service
-use only the generated files: inputs in `dataset/`, questions and answer keys in
-`evaluation/`. The files hold only our own generated data.
+the same files again from a fixed seed. The files hold only our own generated data.
 
 | Case set | Cases | Use |
 | --- | --- | --- |
@@ -15,6 +12,34 @@ use only the generated files: inputs in `dataset/`, questions and answer keys in
 Every case is about another company, and no company is in two sets. Money in the
 balances always follows: closing = opening + incoming - outgoing, except where an
 error is planted.
+
+## Questions
+
+**Where the text comes from.** `generator/` holds a template for each scenario, next to the
+rules that create the data, because both must match. For example, the question asks for the
+later payment of a duplicate, and the generator writes exactly this ID into the answer key.
+A run doesn't use `generator/`. It uses only the generated files: inputs in `dataset/`,
+questions and answer keys in `evaluation/`.
+
+**Why the text is so precise.** Code checks the answers, so each case needs exactly one
+correct answer. The question therefore defines every anomaly type, says which ID or month to
+report, and fixes the answer format. An external system needs no other information.
+
+**Who uses it:**
+
+| Reader | Use |
+| --- | --- |
+| System A and system B | Get the same question with the same data. The answer key is never sent |
+| AI agent | Puts the question before the data in its message to the model, see [ai.md](../main/ai.md#what-the-model-gets) |
+| Baseline | Ignores it. Its rules are already in its code |
+| Judge, and the person who scores answers | Need it to know the task |
+| Automatic scoring | Doesn't use it. It compares the answer with the answer key |
+
+**Don't tune it.** The question is a part of the test, so a change affects both systems and
+needs new files. Tune only the agent's own instructions.
+
+**Limitation.** Real users ask less precise questions. The results show how well a system
+applies clear rules to data, not how well it understands a vague request.
 
 ## Anomalies
 

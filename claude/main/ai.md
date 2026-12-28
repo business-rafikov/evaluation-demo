@@ -31,6 +31,14 @@ flowchart LR
     choice -->|to answer| final[Final answer]
 ```
 
+### What the model gets
+1. **System prompt**, from `demo/ai/prompts.py`: how to work and which tools it can use. Only
+   this text is tuned, on development cases.
+2. **Question and data** of the case: what to do this time. Payments, balances and notes are
+   written as short tables. Where the question comes from:
+   [datasets.md](../data/datasets.md#questions).
+
+### Tools and limits
 **Tools.** The model can ask for these calculations. AI models can make mistakes in
 arithmetic, so code does it exactly.
 
@@ -63,6 +71,24 @@ baseline and the fake systems don't use AI. The evaluation service itself only s
 scores answers and calculates statistics.
 
 ## Judge
+The judge is a function inside the evaluation service, `src/evaluator/judge.py`. It turns one
+explanation into a score with one request to the model:
+
+1. A tested system gives a valid answer.
+2. The code prepares the question, the answer key, the answer and the explanation.
+3. The scoring rules from the run config go into the system prompt. The case data is sent
+   separately, marked as untrusted.
+4. The AI connector reserves the maximum cost, sends the request and records the real cost.
+5. The code checks the returned `score` and `reason`, and saves them.
+
+**Why it is not an agent:** one step scores every answer in the same way and has a predictable
+cost. Without tools, hostile text in an answer can at worst cause a wrong score.
+
+**Why it doesn't use the internal AI endpoint:** the endpoint is the door for the AI agent,
+which runs in another container and is not trusted. The judge is already inside the service.
+Both use the same AI connector, so the same budget and limits apply.
+
+Details:
 - It uses the same model family as the AI demo system, so reports show the
   warning. The owner accepted this in [approvals.md](approvals.md).
 - It sees the question, the answer key, the answer and the explanation, as one JSON
